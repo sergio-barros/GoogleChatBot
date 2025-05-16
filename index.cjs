@@ -21,6 +21,7 @@ const pool = mysql.createPool({
 app.post('/', async (req, res) => {
   console.log("Mensagem recebida:", JSON.stringify(req.body, null, 2));
 
+  
   const userId = req.body.user?.name;
   const spaceId = req.body.space?.name;
   // const messageText = req.body.message?.text?.toLowerCase().trim() || "";     #Aqui utilizamos o text, o qual inclui todo texto, incluindo a meção do nome do bot.
