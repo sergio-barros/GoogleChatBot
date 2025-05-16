@@ -6,13 +6,16 @@ const port = process.env.PORT || 3000;
 app.use(express.json());
 
 // Conexão com o MariaDB
-const dbConfig = {
-  host: '10.180.100.99',
-  user: 'user_aplicacao',
-  password: 'G3f@n',
+const pool = mysql.createPool({
+  host: 'localhost',
+  user: 'root', //'user_aplicacao',
+  password: 'Str21ong24@1', //'G3f@n',
   database: 'botSuporte',
-  port: 3306
-};
+  port: 3306,
+  waitForConnections: true,
+  connectionLimit: 10, // ajuste conforme a capacidade do seu MySQL
+  queueLimit: 0
+});
 
 // Função principal de resposta
 app.post('/', async (req, res) => {
@@ -42,13 +45,20 @@ app.post('/', async (req, res) => {
     return res.json({ text: "Não consegui entender sua mensagem." });
   }
 
-  const conn = await mysql.createConnection(dbConfig);
-
+  const conn = await pool.getConnection();
+  let sessao = [];
+  try {
   // Verifica sessão atual do usuário
-  const [sessao] = await conn.execute(
+  const [rows] = await conn.execute(
     'SELECT * FROM sessao_usuario WHERE usuario_id = ? AND espaco_id = ?',
-    [userId, spaceId]
+    [userId, spaceId],
   );
+  sessao = rows
+ } catch (err) {
+    console.error('Erro ao executar alerta:', err);
+  } finally {
+    if (conn) conn.release(); // devolve a conexão ao pool
+  }
 
   let respostaEncontrada = null;
 
@@ -87,7 +97,7 @@ app.post('/', async (req, res) => {
         );
       }
     
-      await conn.end();
+      await conn.release();
       return res.json({ text: respostaFinal });
     }    
   } else {
@@ -110,7 +120,7 @@ app.post('/', async (req, res) => {
     }
   }
 
-  await conn.end();
+  await conn.release();
 
   if (respostaEncontrada) {
     return res.json({ text: respostaEncontrada.resposta });
@@ -128,8 +138,8 @@ cron.schedule('* * * * *', async () => {
   const agora = moment().format('HH:mm');
   const hoje = moment().format('YYYY-MM-DD');
   const diaSemana = moment().isoWeekday(); // 1 (segunda) a 7 (domingo)
-  const conn = await mysql.createConnection(dbConfig);
-
+  const conn = await pool.getConnection();
+  try {
   const [alertas] = await conn.execute(`
     SELECT * FROM alertas WHERE horario = ?
   `, [agora]);
@@ -181,6 +191,11 @@ cron.schedule('* * * * *', async () => {
       );
     }
   }
+} catch (err) {
+  console.error('Erro ao executar alerta:', err);
+} finally {
+  if (conn) conn.release(); 
+}
 });
 
 app.listen(port, () => {
