@@ -1,0 +1,108 @@
+--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+CRIAÇÃO BANCO:
+--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+-- Cria o banco de dados (se ainda não existir)
+CREATE DATABASE IF NOT EXISTS botSuporte;
+USE botSuporte;
+
+-- Tabela de respostas (com suporte a fluxo)
+CREATE TABLE respostas (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  tipo ENUM('comando', 'palavra') NOT NULL,
+  gatilho VARCHAR(100) NOT NULL,
+  resposta TEXT NOT NULL,
+  proximo INT DEFAULT NULL,
+  UNIQUE KEY (tipo, gatilho)
+);
+
+-- Tabela de sessões de usuários por espaço (grupo ou DM)
+CREATE TABLE sessao_usuario (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  usuario_id VARCHAR(255) NOT NULL,     -- Ex: user.name
+  espaco_id VARCHAR(255) NOT NULL,      -- Ex: space.name
+  ultimo_id_resposta INT DEFAULT NULL,
+  atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY (usuario_id, espaco_id)
+);
+
+USE botSuporte;
+
+CREATE TABLE log_respostas (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  usuario VARCHAR(255) NOT NULL,
+  acao ENUM('INSERT', 'UPDATE', 'DELETE') NOT NULL,
+  resposta_id INT,
+  dados_anteriores TEXT,
+  dados_novos TEXT,
+  data_hora TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+USE botSuporte;
+
+CREATE TABLE usuarios (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  senha VARCHAR(255) NOT NULL,
+  nome VARCHAR(255)
+);
+
+CREATE TABLE alertas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    mensagem TEXT NOT NULL,
+    horario VARCHAR(5) NOT NULL,
+    recorrencia ENUM('nenhum', 'diario', 'semanal', 'mensal') DEFAULT 'nenhum',
+    intervalo INT DEFAULT NULL,
+    data_fim DATE DEFAULT NULL,
+    qtd_maxima INT DEFAULT NULL,
+    criado_em DATETIME DEFAULT CURRENT_TIMESTAMP,
+    atualizado_em DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    chatId VARCHAR(255) DEFAULT NULL
+);
+
+
+--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+STARTAR O AMBIENTE/APLICAÇÃO
+--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+Executar o NGROK no PowerShell (você tem está dentro do diretório onde está o executável):
+	- .\ngrok.exe http 3000
+	
+	- Em caso de erro: 	ERROR:  authentication failed: Usage of ngrok requires a verified account and authtoken.
+						ERROR:
+						ERROR:  Sign up for an account: https://dashboard.ngrok.com/signup
+						ERROR:  Install your authtoken: https://dashboard.ngrok.com/get-started/your-authtoken
+						ERROR:
+						ERROR:  ERR_NGROK_4018
+						ERROR:  https://ngrok.com/docs/errors/err_ngrok_4018
+						
+		- Atualize seu token em: https://dashboard.ngrok.com/get-started/your-authtoken
+		- Execute no PowerShell o comando:
+			- ngrok config add-authtoken SEU_TOKEN_AQUI
+			ou
+			- .\ngrok.exe config add-authtoken SEU_TOKEN_AQUI
+	
+	- Após isto, rode novamente:
+		- .\ngrok.exe http 3000
+	
+	- Copie a nova URL gerado no NGROK, no campo Forwarding, e atualize nas configurações do Bot no campo URL do endpoint HTTP
+	
+Execute a aplicação com NodeJS (no meu VS Code npm run start-tudo)
+
+Após ajustar algo no VS Code, execute:
+flutter clean
+flutter build web (verifique se os arquivos do diretório build/web estão com a data de modificação recente. Esses arquivos devem ser extraidos diretamente na pasta rais do projeto no servidor em questão)
+
+NGROK:
+Consultar URL para aplicar nas configurações da API Chat Google: curl http://localhost:4040/api/tunnels
+systemctl daemon-reload
+systemctl restart ngrok.service
+systemctl status ngrok.service
+curl http://localhost:4040/api/tunnels
+
+SERVIÇOS:
+Diretório: /etc/systemd/system/
+systemctl status google-chat-bot-api.service
+systemctl status google-chat-bot-web.service
+systemctl status google-chat-bot-core.service
+
+MONITORAR LOG APLICAÇÃO SERVIDOR:
+journalctl -u google-chat-bot-core.service -f

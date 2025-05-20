@@ -1,0 +1,45 @@
+# ============================
+# Flutter / Dart
+# ============================
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+.flutter-versions
+.buildlog/
+build/
+pubspec.lock
+.melos_tool/
+
+# ============================
+# Node.js
+# ============================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ============================
+# IDEs e editores
+# ============================
+.idea/
+.vscode/
+*.iml
+
+# ============================
+# Arquivos temporários
+# ============================
+*.log
+*.zip
+*.tmp
+*.bak
+*.swp
+*.swo
+
+# ============================
+# Outros arquivos não versionáveis
+# ============================
+.metadata
+*.lock
+.DS_Store
+Thumbs.db
