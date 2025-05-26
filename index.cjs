@@ -2,120 +2,104 @@ const express = require('express');
 const mysql = require('mysql2/promise');
 const app = express();
 const port = process.env.PORT || 3000;
+const db = require('./db');
 
 app.use(express.json());
-
-// Conexão com o MariaDB
-const pool = mysql.createPool({
-  host: 'localhost',
-  user: 'root', //'user_aplicacao',
-  password: 'Str21ong24@1', //'G3f@n',
-  database: 'botSuporte',
-  port: 3306,
-  waitForConnections: true,
-  connectionLimit: 2,
-  queueLimit: 0
-});
 
 // Função principal de resposta
 app.post('/', async (req, res) => {
   console.log("Mensagem recebida:", JSON.stringify(req.body, null, 2));
 
-
   const userId = req.body.user?.name;
-  const spaceId = req.body.space?.name;
-  // const messageText = req.body.message?.text?.toLowerCase().trim() || "";     #Aqui utilizamos o text, o qual inclui todo texto, incluindo a meção do nome do bot.
+  const spaceId = req.body.space?.name?.replace('spaces/', '');
+  const type = req.body.type;
   const messageText = (req.body.message?.argumentText || '').toLowerCase().trim();
+  const comando = messageText.startsWith('/') ? messageText.slice(1) : null;
 
-  if (req.body.space?.type === 'ROOM' && req.body.type === 'MESSAGE') {
-    const arg = req.body.message?.argumentText?.trim() || '';
-    if (arg === '') {
-      return res.json({
-        text: 'Você mencionou o bot, mas não informou um comando. Use, por exemplo: /ajuda ou /inicio.'
-      });
-    }
-    if (!arg.startsWith('/')) {
-      return res.json({
-        text: 'Comando inválido. Lembre-se de iniciar com / e mencionar o bot, por exemplo: @Bot Suporte FarmaSESI /ajuda.'
-      });
-    }
-  }
+  const conn = await db.getConnection();
 
-  if (!userId || !spaceId || !messageText) {
-    console.log(`UserId ${userId}, SpaceId ${spaceId}, Messagem ${messageText}`);
-    if (req.body.type === "CARD_CLICKED") {
-      const action = req.body.common?.invokedFunction;
+  const [espaco] = await conn.execute(
+    'SELECT mensagem_padrao FROM espacos WHERE chatId = ?',
+    [spaceId]
+  );
+  const fallback = espaco[0]?.mensagem_padrao || 'Não entendi sua mensagem. Envie /ajuda para começar.';
 
-      let resposta = "Não entendi sua escolha.";
-      if (action === "contato_plantao") {
-        resposta = "📞 O contato do plantão é: (48) 99999-9999";
-      } else if (action === "sem_internet") {
-        resposta = "🌐 Verifique o modem, cabos de rede ou reinicie o roteador.";
-      } else if (action === "queda_energia") {
-        resposta = "⚡ Queda de energia identificada. Aguarde a estabilização ou informe ao suporte.";
-      }
-
-      return res.json({ text: resposta });
-    }
-
-    return res.json({ text: "Não consegui entender sua mensagem." });
-  }
-
-  const conn = await pool.getConnection();
-  let sessao = [];
   try {
-    // Verifica sessão atual do usuário
-    const [rows] = await conn.execute(
-      'SELECT * FROM sessao_usuario WHERE usuario_id = ? AND espaco_id = ?',
-      [userId, spaceId],
-    );
-    sessao = rows
-  } catch (err) {
-    console.error('Erro ao executar alerta:', err);
-  } finally {
-    if (conn) conn.release(); // devolve a conexão ao pool
-  }
-
-  let respostaEncontrada = null;
-
-  // Se for comando (ex: /inicio)
-  if (messageText.startsWith('/')) {
-    const comando = messageText.slice(1); // remove a barra
-    const [result] = await conn.execute(
-      'SELECT * FROM respostas WHERE tipo = "comando" AND LOWER(gatilho) = ?',
-      [comando]
-    );
-
-    conn.release();
-
-    if (result.length > 0) {
-      const respostaBruta = result[0].resposta;
-
-      try {
-        const respostaJson = JSON.parse(respostaBruta);
-
-        if (respostaJson.cards) {
-          console.log("Respondendo com cards (v1):", JSON.stringify(respostaJson, null, 2));
-          return res.json(respostaJson);
-        }
-      } catch (e) {
-        console.error("Erro ao interpretar JSON da resposta:", e.message);
-      }
-
-      return res.json({ text: respostaBruta });
+    if (!userId || !spaceId) {
+      return res.json({ text: "Não consegui entender sua mensagem." });
     }
 
-    return res.json({ text: "Comando não encontrado." });
-  }
+    // 🔹 Caso: clique em botão (CARD_CLICKED)
+    if (type === 'CARD_CLICKED') {
+      const action = req.body.common?.invokedFunction;
+      const originalUser = req.body.message?.sender?.name;
 
+      if (req.body.user?.name !== req.body.message?.sender?.name) {
+        return res.json({
+          text: 'Apenas quem iniciou a conversa pode interagir com os botões. Para começar, envie @Bot /ajuda'
+        });
+      }
 
-  await conn.release();
+      if (action) {
+        const [rows] = await conn.execute(
+          'SELECT * FROM respostas WHERE tipo = ? AND gatilho = ? AND chatId = ?',
+          ['botao', action, spaceId]
+        );
 
-  if (respostaEncontrada) {
-    return res.json({ text: respostaEncontrada.resposta });
-  } else {
-    console.log(`UserId ${userId}, SpaceId ${spaceId}, Messagem2 ${messageText}`);
-    return res.json({ text: "Não entendi sua resposta. Tente novamente ou envie /inicio." });
+        if (rows.length > 0) {
+          const raw = rows[0].resposta;
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed.cards) return res.json(parsed);
+          } catch (_) { }
+          return res.json({ text: raw });
+        } else {
+          return res.json({ text: 'Botão não reconhecido neste espaço.' });
+        }
+      }
+
+      return res.json({ text: 'Interação não reconhecida.' });
+    }
+
+    // 🔹 Caso: mensagem do tipo comando (/comando)
+    if (type === 'MESSAGE') {
+      if (!messageText) {
+        return res.json({
+          text: 'Você mencionou o bot, mas não informou um comando. Use, por exemplo: /ajuda.'
+        });
+      }
+
+      if (!messageText.startsWith('/')) {
+        return res.json({
+          text: 'Comando inválido. Lembre-se de iniciar com / e mencionar o bot, por exemplo: @Bot /ajuda.'
+        });
+      }
+
+      const [rows] = await conn.execute(
+        'SELECT * FROM respostas WHERE tipo = ? AND gatilho = ? AND chatId = ?',
+        ['comando', comando, spaceId]
+      );
+
+      if (rows.length > 0) {
+        const raw = rows[0].resposta;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed.cards) return res.json(parsed);
+        } catch (_) { }
+        return res.json({ text: raw });
+      }
+
+      return res.json({ text: fallback });
+    }
+
+    // 🔹 Qualquer outro tipo: mensagem padrão do espaço
+    return res.json({ text: fallback });
+
+  } catch (err) {
+    console.error('Erro no bot:', err);
+    return res.json({ text: 'Erro interno ao processar sua solicitação.' });
+  } finally {
+    if (conn) conn.release();
   }
 });
 
@@ -127,12 +111,11 @@ cron.schedule('* * * * *', async () => {
   const agora = moment().format('HH:mm');
   const hoje = moment().format('YYYY-MM-DD');
   const diaSemana = moment().isoWeekday(); // 1 (segunda) a 7 (domingo)
-  const conn = await pool.getConnection();
+  const conn = await db.getConnection();
   try {
     const [alertas] = await conn.execute(
       'SELECT * FROM alertas WHERE horario = ?',
       [agora]);
-    console.log("Consultou o Banco");
 
     for (const alerta of alertas) {
       // Validação de encerramento
@@ -153,65 +136,90 @@ cron.schedule('* * * * *', async () => {
           break;
 
         case 'semanal': {
-          // Data de hoje, normalizada
           const hoje = moment().startOf('day');
+          const diaHoje = hoje.isoWeekday().toString(); // '1' a '7'
+          const diasMarcados = alerta.dias_semana ? alerta.dias_semana.split(',') : [];
+          const diaMarcadoHoje = diasMarcados.includes(diaHoje);
 
-          // Data de início (fallback: criação do alerta ou hoje), normalizada
-          const inicioSemana = moment(alerta.dataInicio || alerta.criado_em || hoje).startOf('day');
+          // Interrompe se o dia atual não está marcado
+          if (!diaMarcadoHoje) {
+            podeExecutar = false;
+            break;
+          }
 
-          // Diferença em semanas (float)
-          const semanas = hoje.diff(inicioSemana, 'weeks', true);
-
-          // Recupera intervalo e garante fallback para 1 se não for válido
           let intervalo = parseInt(alerta.intervalo);
           if (!intervalo || isNaN(intervalo)) intervalo = 1;
 
-          let restoSemana = semanas % intervalo;
-          // Log auxiliar
-          console.log("Inicio Semana:", inicioSemana.format('YYYY-MM-DD'),
-            "| Semanas:", semanas.toFixed(2),
-            "| Intervalo:", intervalo, "Resto:", { restoSemana });
+          const inicio = moment(alerta.dataInicio || alerta.criado_em || hoje).startOf('day');
+          const diaSemanaBase = moment(inicio).isoWeekday(); // ex: 2 (terça-feira)
 
-          // Verifica se estamos numa semana que permite execução
-          podeExecutar = semanas % intervalo === 0;
+          // 🔄 Ponto chave: encontrar a data do mesmo dia da semana (do criado_em) dentro da semana vigente
+          const segundaAtual = moment(hoje).isoWeekday(1); // segunda da semana atual
+          const referencia = moment(segundaAtual).add(diaSemanaBase - 1, 'days');
+
+          const semanas = referencia.diff(inicio, 'weeks');
+          const resto = semanas % intervalo;
+
+          console.log('Hoje:', diaHoje,
+            '| Dias Marcados:', diasMarcados,
+            '| Base (criado_em):', inicio.format('YYYY-MM-DD'),
+            '| Referência da semana vigente:', referencia.format('YYYY-MM-DD'),
+            '| Dif. Semanas:', semanas,
+            '| Intervalo:', intervalo,
+            '| Resto:', resto,
+            '| Pode Executar?', resto === 0);
+
+          podeExecutar = resto === 0;
           break;
         }
-        case 'mensal': {
-          if (!alerta.intervalo) continue;
 
+
+        case 'mensal': {
           const hoje = moment().startOf('day');
           const dataInicio = moment(alerta.dataInicio || alerta.criado_em || hoje).startOf('day');
-          const intervalo = parseInt(alerta.intervalo) || 1;
+          const intervalo = parseInt(alerta.intervalo);
+          if (!intervalo || isNaN(intervalo)) break;
 
-          // Diferença total de meses entre hoje e dataInicio
+          // Diferença total de meses entre hoje e a data base
           const meses = hoje.diff(dataInicio, 'months');
-          let restoMes = meses % intervalo;
-          console.log("Hoje:", hoje.format('YYYY-MM-DD'),
-            "| Meses:", meses,
-            "| Resto:", restoMes
-          );
-          // Só prossegue se respeita o intervalo
-          if (meses % intervalo !== 0) break;
 
-          // Dia fixo definido na data de início
-          const diaFixo = dataInicio.date(); // ex: 31
+          if (intervalo === 1) {
+            // Executar todo mês, exatamente no dia do dataInicio
+            const diaFixo = dataInicio.date();
+            let dataExecucao = moment(hoje).date(diaFixo);
 
-          // Data alvo: mesmo ano e mês do 'hoje', com o dia fixo
-          let dataExecucao = moment(hoje).date(diaFixo);
+            if (dataExecucao.month() !== hoje.month()) {
+              dataExecucao = moment(hoje).endOf('month'); // corrige meses com menos dias
+            }
 
-          // Corrigir se o dia fixo não existe no mês atual
-          if (dataExecucao.month() !== hoje.month()) {
-            dataExecucao = moment(hoje).endOf('month'); // último dia do mês
+            podeExecutar = hoje.isSame(dataExecucao, 'day');
+            break;
           }
 
-          console.log("Hoje:", hoje.format('YYYY-MM-DD'),
-            "| Dia fixo:", diaFixo,
-            "| Data execução:", dataExecucao.format('YYYY-MM-DD'));
+          // Para intervalo > 1: só prossegue se mês for múltiplo do intervalo
+          if (meses % intervalo !== 0) {
+            podeExecutar = false;
+            break;
+          }
 
-          // Só executa se hoje for exatamente o dia esperado
-          podeExecutar = hoje.isSame(dataExecucao, 'day');
+          // Encontrar referência mensal vigente com mesmo dia do início
+          const diaFixo = dataInicio.date();
+          let referencia = moment(hoje).date(diaFixo);
+
+          if (referencia.month() !== hoje.month()) {
+            referencia = moment(hoje).endOf('month'); // ex: dia 31 em fevereiro
+          }
+
+          console.log('Hoje:', hoje.format('YYYY-MM-DD'),
+            '| Intervalo:', intervalo,
+            '| Meses desde início:', meses,
+            '| Dia fixo:', diaFixo,
+            '| Data esperada:', referencia.format('YYYY-MM-DD'));
+
+          podeExecutar = hoje.isSame(referencia, 'day');
           break;
         }
+
       }
 
       if (podeExecutar) {

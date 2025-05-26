@@ -106,3 +106,21 @@ systemctl status google-chat-bot-core.service
 
 MONITORAR LOG APLICAÇÃO SERVIDOR:
 journalctl -u google-chat-bot-core.service -f
+
+Para a interação com botões funcionar, é preciso habilitar Dialogflow CX
+
+
+Ajustes no banco:
+
+-- Usar o banco de dados correto
+USE botsuporte;
+
+-- Remover a constraint UNIQUE atual (tipo, gatilho)
+ALTER TABLE respostas DROP INDEX tipo;
+
+-- Criar uma nova constraint UNIQUE considerando tipo + gatilho + chatId
+ALTER TABLE respostas ADD UNIQUE INDEX tipo_gatilho_chatid (tipo, gatilho, chatId);
+
+-- Altere o campo 'tipo' da tabela 'respostas' para aceitar também o valor 'botao'
+ALTER TABLE respostas
+MODIFY COLUMN tipo ENUM('comando', 'palavra', 'botao') NOT NULL;

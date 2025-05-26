@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../global.dart';
 import '../screens/home_page.dart';
+import 'trocar_senha_dialog.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -21,29 +22,61 @@ class _LoginPageState extends State<LoginPage> {
     final email = emailCtrl.text.trim();
     final senha = senhaCtrl.text.trim();
 
-    final response = await http.post(
-      Uri.parse('http://localhost:3001/login'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'email': email, 'senha': senha}),
-    );
-
-    final data = jsonDecode(response.body);
-
-    if (!mounted) return;
-
-    if (data['success'] == true) {
-      Global.usuarioEmail = email;
-      Global.usuarioNome = data['nome'];
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const HomePage()),
+    try {
+      final response = await http.post(
+        Uri.parse('http://localhost:3001/login'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'email': email, 'senha': senha}),
       );
-    } else {
-      setState(() => erro = 'E-mail ou senha inválidos');
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+
+        if (!mounted) return;
+
+        if (data['success'] == true) {
+          if (data['senhaPadrao'] == true) {
+            showDialog(
+              context: context,
+              barrierDismissible: false,
+              builder: (_) => TrocarSenhaDialog(email: emailCtrl.text),
+            );
+          } else {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => HomePage(admin: data['admin'])),
+            );
+          }
+        } else if (data['motivo'] == 'inativo') {
+          showDialog(
+            context: context,
+            builder:
+                (_) => AlertDialog(
+                  title: const Text('Conta inativa'),
+                  content: const Text(
+                    'Sua conta está inativa.\nPara mais detalhes, entre em contato com a GEFAN TI através de chamado.',
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('OK'),
+                    ),
+                  ],
+                ),
+          );
+        } else {
+          setState(() => erro = 'E-mail ou senha inválidos');
+        }
+      } else {
+        setState(() => erro = 'Erro de autenticação (${response.statusCode})');
+      }
+    } catch (e) {
+      setState(() => erro = 'Erro na conexão com o servidor');
+      print('Erro de login: $e');
     }
   }
 
-  void _abrirCadastro() {
+  /*   void _abrirCadastro() {
     final nomeCtrl = TextEditingController();
     final novoEmailCtrl = TextEditingController();
     final novaSenhaCtrl = TextEditingController();
@@ -147,7 +180,7 @@ class _LoginPageState extends State<LoginPage> {
             ],
           ),
     );
-  }
+  } */
 
   @override
   Widget build(BuildContext context) {
@@ -221,10 +254,10 @@ class _LoginPageState extends State<LoginPage> {
                     },
                     child: const Text('Entrar', style: TextStyle(fontSize: 16)),
                   ),
-                  TextButton(
+                  /* TextButton(
                     onPressed: _abrirCadastro,
                     child: const Text('Cadastrar novo usuário'),
-                  ),
+                  ), */
                   if (erro.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),

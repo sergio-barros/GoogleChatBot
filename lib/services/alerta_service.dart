@@ -10,7 +10,11 @@ class AlertaService {
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode(alerta),
     );
-    if (response.statusCode == 200) return true;
+
+    if (response.statusCode == 200 || response.statusCode == 201) return true;
+
+    // ignore: avoid_print
+    print('Erro no backend: ${response.body}');
     throw Exception('Erro ao adicionar alerta');
   }
 

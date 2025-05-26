@@ -4,6 +4,7 @@ class Resposta {
   String gatilho;
   String resposta;
   int? proximo;
+  String? chatId;
 
   Resposta({
     this.id,
@@ -11,6 +12,7 @@ class Resposta {
     required this.gatilho,
     required this.resposta,
     this.proximo,
+    this.chatId,
   });
 
   factory Resposta.fromJson(Map<String, dynamic> json) {
@@ -20,6 +22,7 @@ class Resposta {
       gatilho: json['gatilho'],
       resposta: json['resposta'],
       proximo: json['proximo'],
+      chatId: json['chatId'],
     );
   }
 
@@ -29,6 +32,7 @@ class Resposta {
       'gatilho': gatilho,
       'resposta': resposta,
       'proximo': proximo,
+      'chatId': chatId,
     };
   }
 }
