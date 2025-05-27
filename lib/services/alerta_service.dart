@@ -1,0 +1,48 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+class AlertaService {
+  static const String baseUrl = 'http://localhost:3001/alertas';
+
+  static Future<bool> adicionarAlerta(Map<String, dynamic> alerta) async {
+    final response = await http.post(
+      Uri.parse(baseUrl),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(alerta),
+    );
+
+    if (response.statusCode == 200 || response.statusCode == 201) return true;
+
+    // ignore: avoid_print
+    print('Erro no backend: ${response.body}');
+    throw Exception('Erro ao adicionar alerta');
+  }
+
+  static Future<List<Map<String, dynamic>>> listarAlertas() async {
+    final response = await http.get(Uri.parse(baseUrl));
+    if (response.statusCode == 200) {
+      final List dados = jsonDecode(response.body);
+      return dados.map((e) => Map<String, dynamic>.from(e)).toList();
+    }
+    throw Exception('Erro ao listar alertas');
+  }
+
+  static Future<bool> excluirAlerta(int id) async {
+    final response = await http.delete(Uri.parse('$baseUrl/$id'));
+    if (response.statusCode == 200) return true;
+    throw Exception('Erro ao excluir alerta');
+  }
+
+  static Future<bool> atualizarAlerta(
+    int id,
+    Map<String, dynamic> alerta,
+  ) async {
+    final response = await http.put(
+      Uri.parse('$baseUrl/$id'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(alerta),
+    );
+    if (response.statusCode == 200) return true;
+    throw Exception('Erro ao atualizar alerta');
+  }
+}
