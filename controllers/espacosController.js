@@ -12,6 +12,19 @@ exports.criarEspaco = async (req, res) => {
         );
         res.status(201).json({ sucesso: true });
     } catch (err) {
+        console.error('Erro ao atualizar resposta:', err);
+
+        if (err.code === 'ER_WRONG_VALUE_FOR_TYPE' || err.code === 'ER_TRUNCATED_WRONG_VALUE') {
+            return res.status(400).json({
+                erro: 'Valor inválido.'
+            });
+        }
+
+        if (err.code === 'ER_DATA_TOO_LONG') {
+            return res.status(400).json({
+                erro: 'Algum campo excede o tamanho permitido.'
+            });
+        }
         console.error('Erro ao criar espaço:', err);
         if (err.code === 'ER_DUP_ENTRY') {
             return res.status(400).json({

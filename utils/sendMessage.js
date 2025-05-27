@@ -1,17 +1,33 @@
+const db = require('../db');
 const axios = require('axios');
 
-// URL do Webhook do Chat
-//const WEBHOOK_URL = 'https://chat.googleapis.com/v1/spaces/AAAAFrXbU2g/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=CpQCniJWssceX35AaMgQ1uMc-7LCBwMQ3_zdIwT1cfU'; //farmacias
-const WEBHOOK_URL = 'https://chat.googleapis.com/v1/spaces/AAAAd8lgws0/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=l_MYcQdGGDgU1U7e1M379LsJUibEdLhJhFzHoltmcus'; //note
-
-async function sendMessageToChat(text) {
-  const payload = { text };
-
+async function sendMessageToChat(chatId, mensagem) {
+  let conn;
   try {
-    const response = await axios.post(WEBHOOK_URL, payload);
-    console.log('Mensagem enviada:', response.data);
-  } catch (error) {
-    console.error('Erro ao enviar mensagem ao Chat:', error.response?.data || error.message);
+    conn = await db.getConnection();
+
+    const [rows] = await conn.execute(
+      'SELECT webhookUrl FROM espacos WHERE chatId = ?',
+      [chatId]
+    );
+
+    if (rows.length === 0 || !rows[0].webhookUrl) {
+      console.warn(`Webhook não encontrado para chatId: ${chatId}`);
+      return;
+    }
+
+    const url = rows[0].webhookUrl;
+
+    const payload = {
+      text: mensagem,
+    };
+
+    await axios.post(url, payload);
+    console.log(`✅ Mensagem enviada para o espaço ${chatId}`);
+  } catch (err) {
+    console.error(`❌ Erro ao enviar mensagem para ${chatId}:`, err.message);
+  } finally {
+    if (conn) conn.release();
   }
 }
 

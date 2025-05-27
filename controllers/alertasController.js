@@ -81,8 +81,27 @@ exports.cadastrarAlerta = async (req, res) => {
         );
         res.status(201).json({ sucesso: true });
     } catch (err) {
-        console.error('Erro ao cadastrar alerta:', err);
-        res.status(500).json({ erro: 'Erro ao cadastrar alerta' });
+        console.error('Erro ao atualizar resposta:', err);
+
+        if (err.code === 'ER_DUP_ENTRY') {
+            return res.status(400).json({
+                erro: 'Registro já existe.'
+            });
+        }
+
+        if (err.code === 'ER_WRONG_VALUE_FOR_TYPE' || err.code === 'ER_TRUNCATED_WRONG_VALUE') {
+            return res.status(400).json({
+                erro: 'Valor inválido.'
+            });
+        }
+
+        if (err.code === 'ER_DATA_TOO_LONG') {
+            return res.status(400).json({
+                erro: 'Algum campo excede o tamanho permitido.'
+            });
+        }
+
+        return res.status(500).json({ erro: 'Erro ao atualizar resposta' });
     } finally {
         if (conn) conn.release();
     }
@@ -128,8 +147,27 @@ exports.atualizarAlerta = async (req, res) => {
 
         res.json({ sucesso: true });
     } catch (err) {
-        console.error('Erro ao atualizar alerta:', err);
-        res.status(500).json({ erro: 'Erro ao atualizar alerta' });
+        console.error('Erro ao atualizar resposta:', err);
+
+        if (err.code === 'ER_DUP_ENTRY') {
+            return res.status(400).json({
+                erro: 'Registro já existe.'
+            });
+        }
+
+        if (err.code === 'ER_WRONG_VALUE_FOR_TYPE' || err.code === 'ER_TRUNCATED_WRONG_VALUE') {
+            return res.status(400).json({
+                erro: 'Valor inválido.'
+            });
+        }
+
+        if (err.code === 'ER_DATA_TOO_LONG') {
+            return res.status(400).json({
+                erro: 'Algum campo excede o tamanho permitido.'
+            });
+        }
+
+        return res.status(500).json({ erro: 'Erro ao atualizar resposta' });
     } finally {
         if (conn) conn.release();
     }

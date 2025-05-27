@@ -223,7 +223,7 @@ cron.schedule('* * * * *', async () => {
       }
 
       if (podeExecutar) {
-        await sendMessageToChat(alerta.mensagem);
+        await sendMessageToChat(alerta.chatId, alerta.mensagem);
         await conn.execute(
           'UPDATE alertas SET executado = COALESCE(executado, 0) + 1 WHERE id = ?',
           [alerta.id]

@@ -81,185 +81,253 @@ class _ManutencaoUsuariosTabState extends State<ManutencaoUsuariosTab> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _pesquisaController,
-                  decoration: const InputDecoration(
-                    labelText: 'Pesquisar por nome ou email',
+    return Scaffold(
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: IntrinsicHeight(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _pesquisaController,
+                              decoration: const InputDecoration(
+                                labelText: 'Pesquisar por nome ou email',
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          ElevatedButton(
+                            onPressed: buscarUsuarios,
+                            child: const Text('Pesquisar'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Expanded(
+                        child:
+                            usuarios.isEmpty
+                                ? const Center(
+                                  child: Text('Nenhum usuário encontrado'),
+                                )
+                                : SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      minWidth:
+                                          MediaQuery.of(context).size.width,
+                                    ),
+                                    child: Column(
+                                      children:
+                                          usuarios.map((usuario) {
+                                            final id = usuario['id'];
+                                            final index = usuarios.indexOf(
+                                              usuario,
+                                            );
+
+                                            return Container(
+                                              margin:
+                                                  const EdgeInsets.symmetric(
+                                                    vertical: 4,
+                                                  ),
+                                              padding: const EdgeInsets.all(8),
+                                              decoration: BoxDecoration(
+                                                color:
+                                                    modificados.contains(id)
+                                                        ? Colors.red.shade50
+                                                        : Colors.white,
+                                                border: Border.all(
+                                                  color:
+                                                      modificados.contains(id)
+                                                          ? Colors.red
+                                                          : Colors
+                                                              .grey
+                                                              .shade300,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                              ),
+                                              child: Row(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.center,
+                                                children: [
+                                                  Checkbox(
+                                                    value:
+                                                        selecionados[id] ??
+                                                        false,
+                                                    onChanged: (val) {
+                                                      setState(() {
+                                                        selecionados[id] = val!;
+                                                        if (val) {
+                                                          modificados.add(id);
+                                                        } else {
+                                                          modificados.remove(
+                                                            id,
+                                                          );
+                                                        }
+                                                      });
+                                                    },
+                                                  ),
+                                                  SizedBox(
+                                                    width: 350,
+                                                    child: TextField(
+                                                      controller:
+                                                          TextEditingController(
+                                                            text:
+                                                                usuario['nome'],
+                                                          ),
+                                                      decoration:
+                                                          const InputDecoration(
+                                                            labelText: 'Nome',
+                                                          ),
+                                                      onChanged: (val) {
+                                                        usuarios[index]['nome'] =
+                                                            val;
+                                                        marcarModificado(id);
+                                                      },
+                                                    ),
+                                                  ),
+                                                  SizedBox(
+                                                    width: 300,
+                                                    child: TextField(
+                                                      controller:
+                                                          TextEditingController(
+                                                            text:
+                                                                usuario['email'],
+                                                          ),
+                                                      decoration:
+                                                          const InputDecoration(
+                                                            labelText: 'Email',
+                                                          ),
+                                                      onChanged: (val) {
+                                                        usuarios[index]['email'] =
+                                                            val;
+                                                        marcarModificado(id);
+                                                      },
+                                                    ),
+                                                  ),
+                                                  SizedBox(
+                                                    width: 150,
+                                                    child: TextField(
+                                                      obscureText: true,
+                                                      decoration:
+                                                          const InputDecoration(
+                                                            labelText:
+                                                                'Nova Senha',
+                                                          ),
+                                                      onChanged: (val) {
+                                                        usuarios[index]['senha'] =
+                                                            val;
+                                                        marcarModificado(id);
+                                                      },
+                                                    ),
+                                                  ),
+                                                  ElevatedButton(
+                                                    onPressed: () async {
+                                                      final chatIds = List<
+                                                        String
+                                                      >.from(
+                                                        usuario['chatIds'] ??
+                                                            [],
+                                                      );
+                                                      final novos = await showDialog<
+                                                        List<String>
+                                                      >(
+                                                        context: context,
+                                                        builder:
+                                                            (_) => EspacosPopup(
+                                                              espacosAtuais:
+                                                                  chatIds,
+                                                              onSalvar: (
+                                                                novosEspacos,
+                                                              ) {
+                                                                setState(() {
+                                                                  usuarios[index]['chatIds'] =
+                                                                      novosEspacos;
+                                                                  marcarModificado(
+                                                                    id,
+                                                                  );
+                                                                });
+                                                              },
+                                                            ),
+                                                      );
+                                                      if (novos != null) {
+                                                        setState(() {
+                                                          usuarios[index]['chatIds'] =
+                                                              novos;
+                                                          marcarModificado(id);
+                                                        });
+                                                      }
+                                                    },
+                                                    child: const Text(
+                                                      'Espaços',
+                                                    ),
+                                                  ),
+                                                  Row(
+                                                    children: [
+                                                      const SizedBox(width: 12),
+                                                      const Text('Admin'),
+                                                      Switch(
+                                                        value:
+                                                            usuario['admin'] ==
+                                                            true,
+                                                        onChanged: (val) {
+                                                          setState(() {
+                                                            usuarios[index]['admin'] =
+                                                                val;
+                                                            marcarModificado(
+                                                              id,
+                                                            );
+                                                          });
+                                                        },
+                                                      ),
+                                                      const SizedBox(width: 12),
+                                                      const Text('Ativo'),
+                                                      Switch(
+                                                        value:
+                                                            usuario['status'] ==
+                                                            true,
+                                                        onChanged: (val) {
+                                                          setState(() {
+                                                            usuarios[index]['status'] =
+                                                                val;
+                                                            marcarModificado(
+                                                              id,
+                                                            );
+                                                          });
+                                                        },
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          }).toList(),
+                                    ),
+                                  ),
+                                ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              ElevatedButton(
-                onPressed: buscarUsuarios,
-                child: const Text('Pesquisar'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Expanded(
-            child:
-                usuarios.isEmpty
-                    ? const Center(child: Text('Nenhum usuário encontrado'))
-                    : SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Column(
-                        children:
-                            usuarios.map((usuario) {
-                              final id = usuario['id'];
-                              final index = usuarios.indexOf(usuario);
-
-                              return Container(
-                                margin: const EdgeInsets.symmetric(vertical: 4),
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color:
-                                      modificados.contains(id)
-                                          ? Colors.red.shade50
-                                          : Colors.white,
-                                  border: Border.all(
-                                    color:
-                                        modificados.contains(id)
-                                            ? Colors.red
-                                            : Colors.grey.shade300,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Checkbox(
-                                      value: selecionados[id] ?? false,
-                                      onChanged: (val) {
-                                        setState(() {
-                                          selecionados[id] = val!;
-                                          if (val) {
-                                            modificados.add(id);
-                                          } else {
-                                            modificados.remove(id);
-                                          }
-                                        });
-                                      },
-                                    ),
-                                    SizedBox(
-                                      width: 350,
-                                      child: TextField(
-                                        controller: TextEditingController(
-                                          text: usuario['nome'],
-                                        ),
-                                        decoration: const InputDecoration(
-                                          labelText: 'Nome',
-                                        ),
-                                        onChanged: (val) {
-                                          usuarios[index]['nome'] = val;
-                                          marcarModificado(id);
-                                        },
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: 300,
-                                      child: TextField(
-                                        controller: TextEditingController(
-                                          text: usuario['email'],
-                                        ),
-                                        decoration: const InputDecoration(
-                                          labelText: 'Email',
-                                        ),
-                                        onChanged: (val) {
-                                          usuarios[index]['email'] = val;
-                                          marcarModificado(id);
-                                        },
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: 150,
-                                      child: TextField(
-                                        obscureText: true,
-                                        decoration: const InputDecoration(
-                                          labelText: 'Nova Senha',
-                                        ),
-                                        onChanged: (val) {
-                                          usuarios[index]['senha'] = val;
-                                          marcarModificado(id);
-                                        },
-                                      ),
-                                    ),
-                                    ElevatedButton(
-                                      onPressed: () async {
-                                        final chatIds = List<String>.from(
-                                          usuario['chatIds'] ?? [],
-                                        );
-                                        final novos = await showDialog<
-                                          List<String>
-                                        >(
-                                          context: context,
-                                          builder:
-                                              (_) => EspacosPopup(
-                                                espacosAtuais: chatIds,
-                                                onSalvar: (novosEspacos) {
-                                                  setState(() {
-                                                    usuarios[index]['chatIds'] =
-                                                        novosEspacos;
-                                                    marcarModificado(id);
-                                                  });
-                                                },
-                                              ),
-                                        );
-                                        if (novos != null) {
-                                          setState(() {
-                                            usuarios[index]['chatIds'] = novos;
-                                            marcarModificado(id);
-                                          });
-                                        }
-                                      },
-                                      child: const Text('Espaços'),
-                                    ),
-                                    Row(
-                                      children: [
-                                        const SizedBox(width: 12),
-                                        const Text('Admin'),
-                                        Switch(
-                                          value: usuario['admin'] == true,
-                                          onChanged: (val) {
-                                            setState(() {
-                                              usuarios[index]['admin'] = val;
-                                              marcarModificado(id);
-                                            });
-                                          },
-                                        ),
-                                        const SizedBox(width: 12),
-                                        const Text('Ativo'),
-                                        Switch(
-                                          value: usuario['status'] == true,
-                                          onChanged: (val) {
-                                            setState(() {
-                                              usuarios[index]['status'] = val;
-                                              marcarModificado(id);
-                                            });
-                                          },
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }).toList(),
-                      ),
-                    ),
-          ),
-          const SizedBox(height: 12),
-          ElevatedButton.icon(
-            onPressed: modificados.isEmpty ? null : salvarAlteracoes,
-            icon: const Icon(Icons.save),
-            label: const Text('Salvar Alterações'),
-          ),
-        ],
+            ),
+          );
+        },
+      ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.all(16),
+        child: ElevatedButton.icon(
+          onPressed: modificados.isEmpty ? null : salvarAlteracoes,
+          icon: const Icon(Icons.save),
+          label: const Text('Salvar Alterações'),
+        ),
       ),
     );
   }
