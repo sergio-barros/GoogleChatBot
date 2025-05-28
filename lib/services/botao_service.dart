@@ -1,0 +1,56 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import '../models/botao_model.dart';
+
+class BotaoService {
+  final String? chatId;
+
+  BotaoService({this.chatId});
+
+  String get baseUrl => 'http://localhost:3001';
+
+  Future<List<BotaoModel>> listar() async {
+    final uri =
+        chatId != null && chatId!.isNotEmpty
+            ? Uri.parse('$baseUrl/botoes?chatId=$chatId')
+            : Uri.parse('$baseUrl/botoes');
+
+    final response = await http.get(uri);
+
+    /*     print("📥 Status: ${response.statusCode}");
+    print("📥 Body: ${response.body}");
+    print('📥 Status: ${response.statusCode}');
+    print('📥 Body: ${response.body}'); */
+
+    final contentType = response.headers['content-type'] ?? '';
+    if (response.statusCode == 200 &&
+        contentType.contains('application/json')) {
+      final lista = jsonDecode(response.body) as List;
+      return lista.map((e) => BotaoModel.fromJson(e)).toList();
+    } else {
+      print("❌ Conteúdo inválido: ${response.body}");
+      throw Exception('Erro: resposta inválida da API');
+    }
+  }
+
+  Future<void> salvar(BotaoModel botao) async {
+    final uri =
+        botao.id == null
+            ? Uri.parse('$baseUrl/botoes')
+            : Uri.parse('$baseUrl/botoes/${botao.id}');
+    final body = jsonEncode(botao.toJson());
+    final headers = {'Content-Type': 'application/json'};
+
+    final response =
+        botao.id == null
+            ? await http.post(uri, body: body, headers: headers)
+            : await http.put(uri, body: body, headers: headers);
+
+    /*  print("📥 Status: ${response.statusCode}");
+    print("📥 Body: ${response.body}"); */
+
+    if (response.statusCode != 200) {
+      throw Exception('Erro ao salvar botão');
+    }
+  }
+}

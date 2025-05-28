@@ -4,10 +4,13 @@ const app = express();
 const port = 3001;
 const db = require('./db');
 const mysql = require('mysql2/promise');
+const router = express.Router();
+const botoesController = require('./controllers/botoesController');
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use(router);
 
 // Importação de controllers
 const usuariosController = require('./controllers/usuariosController');
@@ -70,7 +73,6 @@ app.post('/login', async (req, res) => {
     }
 });
 
-
 // Rotas de usuários
 app.post('/usuarios', usuariosController.cadastrarUsuario);
 app.get('/usuarios', usuariosController.buscarUsuarios);
@@ -96,6 +98,14 @@ app.delete('/alertas/:id', alertasController.excluirAlerta);
 
 // Rotas de logs
 app.get('/logs', logsController.listarLogs);
+
+// Rotas de botoes
+app.get('/botoes', botoesController.listarBotoes);
+app.post('/botoes', botoesController.cadastrarBotao);
+app.put('/botoes/:id', botoesController.atualizarBotao);
+app.delete('/botoes/:id', botoesController.excluirBotao);
+
+
 
 // Inicialização da API
 app.listen(port, () => {

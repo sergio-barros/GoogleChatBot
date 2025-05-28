@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+
+import '../models/botao_model.dart';
+import '../services/botao_service.dart';
+import '../services/espaco_service.dart';
+import '../widget/botao_form_page.dart';
+import './espacos_popup.dart';
+
+class BotaoListPage extends StatefulWidget {
+  const BotaoListPage({super.key});
+
+  @override
+  State<BotaoListPage> createState() => _BotaoListPageState();
+}
+
+class _BotaoListPageState extends State<BotaoListPage> {
+  List<BotaoModel> _botoes = [];
+  List<Map<String, String>> _espacos = [];
+  String? chatIdSelecionado;
+
+  @override
+  void initState() {
+    super.initState();
+    carregarEspacos();
+  }
+
+  Future<void> carregarEspacos() async {
+    try {
+      final espacos = await EspacoService().listarEspacosDoUsuario();
+      setState(() {
+        _espacos = espacos;
+        if (_espacos.isNotEmpty) {
+          chatIdSelecionado = _espacos.first['chatId'];
+          carregarBotoes();
+        }
+      });
+    } catch (e) {
+      print('Erro ao carregar espaços: $e');
+    }
+  }
+
+  Future<void> carregarBotoes() async {
+    try {
+      final botoes = await BotaoService(chatId: chatIdSelecionado).listar();
+      setState(() => _botoes = botoes);
+    } catch (e) {
+      print('Erro ao carregar botões: $e');
+    }
+  }
+
+  Future<void> navegarParaFormulario({
+    BotaoModel? botao,
+    bool duplicar = false,
+  }) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder:
+            (_) => BotaoFormPage(
+              botao:
+                  duplicar && botao != null
+                      ? BotaoModel(
+                        id: null,
+                        nome: '${botao.nome} (cópia)',
+                        descricao: botao.descricao,
+                        chatIds: botao.chatIds,
+                        texto: botao.texto,
+                        botoes: botao.botoes,
+                      )
+                      : botao,
+            ),
+      ),
+    );
+    carregarBotoes();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Gerenciar Botões')),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: DropdownButtonFormField<String>(
+              value: chatIdSelecionado,
+              decoration: const InputDecoration(labelText: 'Espaço'),
+              items: [
+                const DropdownMenuItem(value: null, child: Text('Todos')),
+                ..._espacos.map((espaco) {
+                  return DropdownMenuItem(
+                    value: espaco['chatId'],
+                    child: Text(espaco['nome'] ?? ''),
+                  );
+                }).toList(),
+              ],
+              onChanged: (valor) {
+                setState(() {
+                  chatIdSelecionado = valor;
+                });
+                carregarBotoes();
+              },
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: _botoes.length,
+              itemBuilder: (_, index) {
+                final botao = _botoes[index];
+                return ListTile(
+                  title: Text(botao.nome),
+                  subtitle: Text(botao.texto),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.copy),
+                        onPressed:
+                            () => navegarParaFormulario(
+                              botao: botao,
+                              duplicar: true,
+                            ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.edit),
+                        onPressed: () => navegarParaFormulario(botao: botao),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => navegarParaFormulario(),
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}

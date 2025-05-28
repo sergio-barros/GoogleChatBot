@@ -124,3 +124,16 @@ ALTER TABLE respostas ADD UNIQUE INDEX tipo_gatilho_chatid (tipo, gatilho, chatI
 -- Altere o campo 'tipo' da tabela 'respostas' para aceitar também o valor 'botao'
 ALTER TABLE respostas
 MODIFY COLUMN tipo ENUM('comando', 'palavra', 'botao') NOT NULL;
+
+CREATE TABLE IF NOT EXISTS `botoes` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `nome` VARCHAR(100) NOT NULL,
+  `descricao` TEXT,
+  `resposta` TEXT NOT NULL, -- JSON com texto e botões
+  `chatId` VARCHAR(255) NOT NULL,
+  `criado_em` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `atualizado_em` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `nome_chatId` (`nome`, `chatId`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+botsuporte

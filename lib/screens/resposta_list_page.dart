@@ -5,7 +5,6 @@ import 'package:http/http.dart' as http;
 import '../models/resposta.dart';
 import '../services/api_service.dart';
 import '../global.dart';
-import 'login_page.dart';
 import 'log_page.dart';
 
 class RespostaListPage extends StatefulWidget {

@@ -25,12 +25,25 @@ CREATE TABLE IF NOT EXISTS `alertas` (
   `qtd_maxima` int(11) DEFAULT NULL,
   `criado_em` datetime DEFAULT current_timestamp(),
   `atualizado_em` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `chatId` varchar(255) DEFAULT NULL,
+  `chatId` varchar(255) NOT NULL,
   `executado` int(11) DEFAULT 0,
   `dataInicio` date DEFAULT NULL,
   `dias_semana` varchar(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=44 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+-- Exportação de dados foi desmarcado.
+
+-- Copiando estrutura para tabela botsuporte.espacos
+CREATE TABLE IF NOT EXISTS `espacos` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `chatId` varchar(255) NOT NULL,
+  `chatDesc` varchar(255) DEFAULT NULL,
+  `webhookUrl` text DEFAULT NULL,
+  `mensagem_padrao` text DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `chatId` (`chatId`)
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Exportação de dados foi desmarcado.
 
@@ -43,21 +56,23 @@ CREATE TABLE IF NOT EXISTS `log_respostas` (
   `dados_anteriores` text DEFAULT NULL,
   `dados_novos` text DEFAULT NULL,
   `data_hora` timestamp NULL DEFAULT current_timestamp(),
+  `chatId` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=55 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Exportação de dados foi desmarcado.
 
 -- Copiando estrutura para tabela botsuporte.respostas
 CREATE TABLE IF NOT EXISTS `respostas` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `tipo` enum('comando','palavra') NOT NULL,
+  `tipo` enum('comando','botao') NOT NULL,
   `gatilho` varchar(100) NOT NULL,
   `resposta` text NOT NULL,
   `proximo` int(11) DEFAULT NULL,
+  `chatId` varchar(255) NOT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `tipo` (`tipo`,`gatilho`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+  UNIQUE KEY `tipo_gatilho_chatid` (`tipo`,`gatilho`,`chatId`)
+) ENGINE=InnoDB AUTO_INCREMENT=30 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Exportação de dados foi desmarcado.
 
@@ -79,10 +94,24 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `email` varchar(255) NOT NULL,
   `senha` varchar(255) NOT NULL,
-  `nome` varchar(255) DEFAULT NULL,
+  `nome` varchar(255) NOT NULL,
+  `admin` tinyint(1) NOT NULL DEFAULT 0,
+  `status` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+-- Exportação de dados foi desmarcado.
+
+-- Copiando estrutura para tabela botsuporte.usuarios_espacos
+CREATE TABLE IF NOT EXISTS `usuarios_espacos` (
+  `usuario_id` int(11) NOT NULL,
+  `chatId` varchar(255) NOT NULL,
+  PRIMARY KEY (`usuario_id`,`chatId`),
+  KEY `chatId` (`chatId`),
+  CONSTRAINT `usuarios_espacos_ibfk_1` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `usuarios_espacos_ibfk_2` FOREIGN KEY (`chatId`) REFERENCES `espacos` (`chatId`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Exportação de dados foi desmarcado.
 

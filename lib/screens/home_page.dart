@@ -52,6 +52,34 @@ class HomePage extends StatelessWidget {
                       vertical: 16,
                     ),
                     leading: const Icon(
+                      Icons.smart_button,
+                      size: 32,
+                      color: Colors.indigo,
+                    ),
+                    title: const Text(
+                      'Gerenciar Botões',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onTap: () {
+                      Navigator.pushNamed(context, '/botoes');
+                    },
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Card(
+                  elevation: 4,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 16,
+                    ),
+                    leading: const Icon(
                       Icons.chat,
                       size: 32,
                       color: Colors.blue,

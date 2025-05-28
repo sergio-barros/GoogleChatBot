@@ -72,6 +72,7 @@ class _LoginPageState extends State<LoginPage> {
       }
     } catch (e) {
       setState(() => erro = 'Erro na conexão com o servidor');
+      // ignore: avoid_print
       print('Erro de login: $e');
     }
   }
