@@ -9,7 +9,7 @@ exports.listarRespostas = async (req, res) => {
 
     try {
         const conn = await db.getConnection();
-
+        console.log('[DB] Conexão aberta');
         const [espacos] = await conn.execute(
             'SELECT chatId FROM usuarios_espacos WHERE usuario_id = ?',
             [usuarioId]
@@ -43,6 +43,7 @@ exports.listarRespostas = async (req, res) => {
         res.status(500).json({ erro: 'Erro ao listar respostas' });
     } finally {
         if (conn) conn.release();
+        console.log('[DB] Conexão liberada');
     }
 
 };
@@ -55,7 +56,7 @@ exports.cadastrarResposta = async (req, res) => {
 
     try {
         conn = await db.getConnection();
-
+        console.log('[DB] Conexão aberta');
         if (!chatId) {
             return res.status(400).json({ erro: 'Espaço (chatId) obrigatório' });
         }
@@ -70,17 +71,17 @@ exports.cadastrarResposta = async (req, res) => {
         }
 
         const [result] = await conn.execute(
-            'INSERT INTO respostas (tipo, gatilho, resposta, proximo, chatId) VALUES (?, ?, ?, ?, ?)',
-            [tipo, gatilho, resposta, proximo || null, chatId]
+            'INSERT INTO respostas (tipo, gatilho, resposta, chatId) VALUES ( ?, ?, ?, ?)',
+            [tipo, gatilho, resposta || null, chatId]
         );
 
         const resposta_id = result.insertId;
 
         await registrarLog({
             usuario,
-            acao: 'INSERT',
+            acaoLog: 'INSERT',
             resposta_id,
-            dados_novos: JSON.stringify({ tipo, gatilho, resposta, proximo }),
+            dados_novos: JSON.stringify({ tipo, gatilho, resposta }),
             chatId
         });
 
@@ -110,6 +111,7 @@ exports.cadastrarResposta = async (req, res) => {
         return res.status(500).json({ erro: 'Erro ao cadastrar resposta' });
     } finally {
         if (conn) conn.release();
+        console.log('[DB] Conexão liberada');
     }
 };
 
@@ -122,7 +124,7 @@ exports.atualizarResposta = async (req, res) => {
 
     try {
         const conn = await db.getConnection();
-
+        console.log('[DB] Conexão aberta');
         if (!chatId) {
             return res.status(400).json({ erro: 'Espaço (chatId) obrigatório' });
         }
@@ -141,16 +143,16 @@ exports.atualizarResposta = async (req, res) => {
 
         // Atualiza a resposta
         await conn.execute(
-            'UPDATE respostas SET tipo = ?, gatilho = ?, resposta = ?, proximo = ?, chatId = ? WHERE id = ?',
-            [tipo, gatilho, resposta, proximo || null, chatId, id]
+            'UPDATE respostas SET tipo = ?, gatilho = ?, resposta = ?, chatId = ? WHERE id = ?',
+            [tipo, gatilho, resposta, chatId, id]
         );
 
         await registrarLog({
             usuario,
-            acao: 'UPDATE',
+            acaoLog: 'UPDATE',
             resposta_id: parseInt(id),
             dados_anteriores: JSON.stringify(oldData[0]),
-            dados_novos: JSON.stringify({ tipo, gatilho, resposta, proximo }),
+            dados_novos: JSON.stringify({ tipo, gatilho, resposta }),
             chatId
         });
 
@@ -180,6 +182,7 @@ exports.atualizarResposta = async (req, res) => {
     }
     finally {
         if (conn) conn.release();
+        console.log('[DB] Conexão liberada');
     }
 };
 
@@ -190,14 +193,16 @@ exports.excluirResposta = async (req, res) => {
 
     try {
         const conn = await db.getConnection();
+        console.log('[DB] Conexão aberta');
         const [oldData] = await conn.execute('SELECT * FROM respostas WHERE id = ?', [id]);
         const chatId = oldData[0]?.chatId || null;
 
+        console.log('Valor Id:', id);
         await conn.execute('DELETE FROM respostas WHERE id = ?', [id]);
 
         await registrarLog({
             usuario,
-            acao: 'DELETE',
+            acaoLog: 'DELETE',
             resposta_id: parseInt(id),
             dados_anteriores: JSON.stringify(oldData[0]),
             chatId
@@ -209,6 +214,7 @@ exports.excluirResposta = async (req, res) => {
         res.status(500).json({ erro: 'Erro ao excluir resposta' });
     } finally {
         if (conn) conn.release();
+        console.log('[DB] Conexão liberada');
     }
 };
 

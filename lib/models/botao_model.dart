@@ -6,7 +6,9 @@ class BotaoModel {
   final String? descricao;
   final List<String> chatIds;
   final String texto;
-  final List<String> botoes;
+  final List<Map<String, String>> botoes;
+  final Map<String, dynamic> resposta;
+  final String? acao;
 
   BotaoModel({
     this.id,
@@ -15,59 +17,58 @@ class BotaoModel {
     required this.chatIds,
     required this.texto,
     required this.botoes,
+    required this.resposta,
+    this.acao,
   });
 
-  /// Fábrica para converter JSON para BotaoModel
   factory BotaoModel.fromJson(Map<String, dynamic> json) {
-    final respostaRaw = json['resposta'];
-    Map<String, dynamic> respostaMap = {};
-
-    if (respostaRaw is String) {
-      try {
-        respostaMap = jsonDecode(respostaRaw);
-      } catch (_) {
-        respostaMap = {};
-      }
-    } else if (respostaRaw is Map<String, dynamic>) {
-      respostaMap = respostaRaw;
-    }
-
-    // Ajuste: compatibilidade com campo 'chatId' (único) vindo da API
-    final chatIdRaw = json['chatIds'] ?? json['chatId'];
-    final chatIdsList =
-        chatIdRaw is List
-            ? List<String>.from(chatIdRaw)
-            : [chatIdRaw?.toString() ?? ''];
-
     return BotaoModel(
       id: json['id'],
       nome: json['nome'],
       descricao: json['descricao'],
-      chatIds: chatIdsList,
-      texto: respostaMap['texto'] ?? '',
-      botoes: List<String>.from(respostaMap['botoes'] ?? []),
+      chatIds:
+          (json['chatId'] is List)
+              ? List<String>.from(json['chatId'])
+              : [json['chatId']?.toString() ?? ''],
+      texto: json['texto'] ?? '',
+      botoes:
+          (json['botoes'] != null)
+              ? List<Map<String, String>>.from(
+                (json['botoes'] as List).map(
+                  (e) => Map<String, String>.from(e),
+                ),
+              )
+              : [],
+      resposta:
+          json['resposta'] is String
+              ? jsonDecode(json['resposta'])
+              : json['resposta'] ?? {},
+      acao: json['acao'],
     );
   }
 
-  /// Conversão para JSON
   Map<String, dynamic> toJson() {
     return {
       if (id != null) 'id': id,
       'nome': nome,
       'descricao': descricao,
       'chatIds': chatIds,
-      'resposta': {'texto': texto, 'botoes': botoes},
+      'texto': texto,
+      'botoes': botoes,
+      'resposta': resposta,
+      'acao': acao,
     };
   }
 
-  /// Método utilitário para duplicação
   BotaoModel copiar() {
     return BotaoModel(
       nome: nome,
       descricao: descricao,
       chatIds: List<String>.from(chatIds),
       texto: texto,
-      botoes: List<String>.from(botoes),
+      botoes: List<Map<String, String>>.from(botoes),
+      resposta: Map<String, dynamic>.from(resposta),
+      acao: acao,
     );
   }
 }

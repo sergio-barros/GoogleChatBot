@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import '../global.dart';
 import '../screens/home_page.dart';
 import 'trocar_senha_dialog.dart';
 

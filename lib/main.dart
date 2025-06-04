@@ -22,7 +22,7 @@ class MyApp extends StatelessWidget {
       home: LoginPage(),
       routes: {
         '/botoes': (_) => const BotaoListPage(),
-        '/botoes/form': (_) => const BotaoFormPage(),
+        '/botoes/form': (_) => BotaoFormPage(),
       },
     );
   }

@@ -7,7 +7,7 @@ exports.listarLogs = async (req, res) => {
 
     try {
         conn = await db.getConnection();
-
+        console.log('[DB] Conexão aberta');
         const [espacos] = await conn.execute(
             'SELECT chatId FROM usuarios_espacos WHERE usuario_id = ?',
             [usuarioId]
@@ -61,6 +61,7 @@ exports.listarLogs = async (req, res) => {
         return res.status(500).json({ erro: 'Erro ao atualizar resposta' });
     } finally {
         if (conn) conn.release();
+        console.log('[DB] Conexão liberada');
     }
 };
 

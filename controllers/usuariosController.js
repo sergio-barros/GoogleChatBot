@@ -10,6 +10,7 @@ exports.cadastrarUsuario = async (req, res) => {
 
     try {
         conn = await db.getConnection();
+        console.log('[DB] Conexão aberta');
         const [existe] = await conn.execute('SELECT id FROM usuarios WHERE email = ?', [email]);
         if (existe.length > 0) {
             return res.status(400).json({ erro: 'E-mail já cadastrado' });
@@ -57,6 +58,7 @@ exports.cadastrarUsuario = async (req, res) => {
         return res.status(500).json({ erro: 'Erro ao atualizar resposta' });
     } finally {
         if (conn) conn.release();
+        console.log('[DB] Conexão liberada');
     }
 };
 
@@ -66,7 +68,7 @@ exports.buscarUsuarios = async (req, res) => {
 
     try {
         conn = await db.getConnection();
-
+        console.log('[DB] Conexão aberta');
         // Buscar usuários com senha
         const [usuarios] = await conn.execute(
             `SELECT id, nome, email, senha, admin, status
@@ -106,6 +108,7 @@ exports.buscarUsuarios = async (req, res) => {
         res.status(500).json({ erro: 'Erro ao buscar usuários' });
     } finally {
         if (conn) conn.release();
+        console.log('[DB] Conexão liberada');
     }
 };
 
@@ -119,6 +122,7 @@ exports.atualizarUsuarios = async (req, res) => {
 
     try {
         conn = await db.getConnection();
+        console.log('[DB] Conexão aberta');
         await conn.beginTransaction();
 
         for (const usuario of usuarios) {
@@ -174,6 +178,7 @@ exports.atualizarUsuarios = async (req, res) => {
         return res.status(500).json({ erro: 'Erro ao atualizar resposta' });
     } finally {
         if (conn) conn.release();
+        console.log('[DB] Conexão liberada');
     }
 };
 
@@ -187,6 +192,7 @@ exports.redefinirSenha = async (req, res) => {
 
     try {
         conn = await db.getConnection();
+        console.log('[DB] Conexão aberta');
         await conn.execute(
             'UPDATE usuarios SET senha = ? WHERE email = ?',
             [novaSenha, email]
@@ -197,6 +203,7 @@ exports.redefinirSenha = async (req, res) => {
         res.status(500).json({ erro: 'Erro ao redefinir senha' });
     } finally {
         if (conn) conn.release();
+        console.log('[DB] Conexão liberada');
     }
 };
 

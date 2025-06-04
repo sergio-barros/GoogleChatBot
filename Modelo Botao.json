@@ -1,0 +1,49 @@
+{
+  "cards": [
+    {
+      "header": {
+        "title": "Como posso ajudar?"
+      },
+      "sections": [
+        {
+          "widgets": [
+            {
+              "buttons": [
+                {
+                  "textButton": {
+                    "text": "Contato do Plantão",
+                    "onClick": {
+                      "action": {
+                        "actionMethodName": "contato_plantao"
+                      }
+                    }
+                  }
+                },
+                {
+                  "textButton": {
+                    "text": "Sem Internet",
+                    "onClick": {
+                      "action": {
+                        "actionMethodName": "sem_internet"
+                      }
+                    }
+                  }
+                },
+                {
+                  "textButton": {
+                    "text": "Queda de Energia",
+                    "onClick": {
+                      "action": {
+                        "actionMethodName": "queda_energia"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -36,6 +36,7 @@ app.post('/login', async (req, res) => {
 
     try {
         conn = await db.getConnection();
+        console.log('[DB] Conexão aberta');
         const [rows] = await conn.execute(
             'SELECT * FROM usuarios WHERE email = ? AND senha = ?',
             [email, senha]
@@ -70,6 +71,7 @@ app.post('/login', async (req, res) => {
         });
     } finally {
         if (conn) conn.release();
+        console.log('[DB] Conexão liberada');
     }
 });
 
@@ -104,8 +106,7 @@ app.get('/botoes', botoesController.listarBotoes);
 app.post('/botoes', botoesController.cadastrarBotao);
 app.put('/botoes/:id', botoesController.atualizarBotao);
 app.delete('/botoes/:id', botoesController.excluirBotao);
-
-
+router.get('/botoes/acoes', botoesController.listarAcoes);
 
 // Inicialização da API
 app.listen(port, () => {

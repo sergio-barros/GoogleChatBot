@@ -113,7 +113,7 @@ class _LogPageState extends State<LogPage> {
                       elevation: 2,
                       margin: const EdgeInsets.symmetric(vertical: 6),
                       child: ListTile(
-                        title: Text('${log.acao} por ${log.usuario}'),
+                        title: Text('${log.acaoLog} por ${log.usuario}'),
                         subtitle: Text(
                           'Resposta ID: ${log.respostaId ?? "-"}\n'
                           'Anterior: ${log.dadosAnteriores ?? "-"}\n'

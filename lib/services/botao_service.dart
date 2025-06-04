@@ -53,4 +53,16 @@ class BotaoService {
       throw Exception('Erro ao salvar botão');
     }
   }
+
+  Future<List<String>> listarAcoes() async {
+    final response = await http.get(
+      Uri.parse('http://localhost:3001/botoes/acoes'),
+    );
+    if (response.statusCode == 200) {
+      final List jsonList = jsonDecode(response.body);
+      return jsonList.cast<String>();
+    } else {
+      throw Exception('Erro ao carregar ações');
+    }
+  }
 }

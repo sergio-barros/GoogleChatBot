@@ -6,6 +6,7 @@ exports.criarEspaco = async (req, res) => {
 
     try {
         conn = await db.getConnection();
+        console.log('[DB] Conexão aberta');
         await conn.execute(
             'INSERT INTO espacos (chatId, chatDesc, webhookUrl, mensagem_padrao) VALUES (?, ?, ?, ?)',
             [chatId, chatDesc, webhookUrl, mensagem_padrao]
@@ -42,6 +43,7 @@ exports.criarEspaco = async (req, res) => {
         });
     } finally {
         if (conn) conn.release();
+        console.log('[DB] Conexão liberada');
     }
 };
 
@@ -51,6 +53,7 @@ exports.buscarEspacos = async (req, res) => {
 
     try {
         conn = await db.getConnection();
+        console.log('[DB] Conexão aberta');
         const [espacos] = await conn.execute(
             `SELECT chatId FROM espacos WHERE chatId LIKE ? OR chatDesc LIKE ? LIMIT 20`,
             [`%${termo}%`, `%${termo}%`]
@@ -61,6 +64,7 @@ exports.buscarEspacos = async (req, res) => {
         res.status(500).json({ erro: 'Erro ao buscar espaços' });
     } finally {
         if (conn) conn.release();
+        console.log('[DB] Conexão liberada');
     }
 };
 
@@ -69,12 +73,13 @@ exports.buscarEspacosDoUsuario = async (req, res) => {
     let conn;
 
     if (!usuarioId) {
+        console.log('usuarioId falso');
         return res.status(401).json({ erro: 'Usuário não autenticado' });
     }
 
     try {
         conn = await db.getConnection();
-
+        console.log('[DB] Conexão aberta');
         const [espacos] = await conn.execute(
             `SELECT e.chatId, e.chatDesc
        FROM usuarios_espacos ue
@@ -82,13 +87,14 @@ exports.buscarEspacosDoUsuario = async (req, res) => {
        WHERE ue.usuario_id = ?`,
             [usuarioId]
         );
-
+        console.log('usuarioId Verdadeiro');
         res.json(espacos);
     } catch (err) {
         console.error('Erro ao buscar espaços do usuário:', err);
         res.status(500).json({ erro: 'Erro ao buscar espaços' });
     } finally {
         if (conn) conn.release();
+        console.log('[DB] Conexão liberada');
     }
 };
 

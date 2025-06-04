@@ -1,17 +1,18 @@
 const mysql = require('mysql2/promise');
 const db = require('../db');
 
-async function registrarLog({ usuario, acao, resposta_id = null, dados_anteriores = null, dados_novos = null, chatId = null }) {
+async function registrarLog({ usuario, acaoLog, resposta_id = null, dados_anteriores = null, dados_novos = null, chatId = null }) {
     const conn = await db.getConnection();
-
+    console.log('[DB] Conexão aberta');
     await conn.execute(
         `INSERT INTO log_respostas 
-     (usuario, acao, resposta_id, dados_anteriores, dados_novos, chatId)
+     (usuario, acaoLog, resposta_id, dados_anteriores, dados_novos, chatId)
      VALUES (?, ?, ?, ?, ?, ?)`,
-        [usuario, acao, resposta_id, dados_anteriores, dados_novos, chatId]
+        [usuario, acaoLog, resposta_id, dados_anteriores, dados_novos, chatId]
     );
 
-    conn.release();
+    if (conn) conn.release();
+    console.log('[DB] Conexão liberada');
 }
 
 module.exports = { registrarLog };

@@ -15,8 +15,8 @@ app.post('/', async (req, res) => {
   const type = req.body.type;
   const messageText = (req.body.message?.argumentText || '').toLowerCase().trim();
   const comando = messageText.startsWith('/') ? messageText.slice(1) : null;
-
-  const conn = await db.getConnection();
+  const action = req.body.common?.invokedFunction;
+  let conn = await db.getConnection();
 
   const [espaco] = await conn.execute(
     'SELECT mensagem_padrao FROM espacos WHERE chatId = ?',
@@ -24,23 +24,35 @@ app.post('/', async (req, res) => {
   );
   const fallback = espaco[0]?.mensagem_padrao || 'Não entendi sua mensagem. Envie /ajuda para começar.';
 
+  if (conn) conn.release();
+
   try {
+    conn = await db.getConnection();
+    console.log('[DB] Conexão aberta');
     if (!userId || !spaceId) {
       return res.json({ text: "Não consegui entender sua mensagem." });
     }
 
     // 🔹 Caso: clique em botão (CARD_CLICKED)
     if (type === 'CARD_CLICKED') {
-      const action = req.body.common?.invokedFunction;
-      const originalUser = req.body.message?.sender?.name;
+      /* const usuarioId = req.body.user?.name;
+      const espacoId = req.body.space?.name;
+      const threadId = req.body.thread?.name;
 
-      if (req.body.user?.name !== req.body.message?.sender?.name) {
+      const [rows] = await conn.execute(`
+    SELECT 1 FROM sessao_usuario
+    WHERE usuario_id = ? AND espaco_id = ? AND thread_id = ?
+  `, [usuarioId, espacoId, threadId]);
+      conn.release();
+
+      if (!rows.length) {
         return res.json({
-          text: 'Apenas quem iniciou a conversa pode interagir com os botões. Para começar, envie @Bot /ajuda'
+          text: 'Apenas quem iniciou essa conversa pode interagir com os botões. Para começar, envie @Bot /ajuda.'
         });
-      }
+      } */
 
       if (action) {
+        console.log('Acation:', action);
         const [rows] = await conn.execute(
           'SELECT * FROM respostas WHERE tipo = ? AND gatilho = ? AND chatId = ?',
           ['botao', action, spaceId]
@@ -54,7 +66,7 @@ app.post('/', async (req, res) => {
           } catch (_) { }
           return res.json({ text: raw });
         } else {
-          return res.json({ text: 'Botão não reconhecido neste espaço.' });
+          return res.json({ text: 'Botão não reconhecido neste espaço ou a ação deste botão não está vinculada a nenhuma respota.' });
         }
       }
 
@@ -63,11 +75,21 @@ app.post('/', async (req, res) => {
 
     // 🔹 Caso: mensagem do tipo comando (/comando)
     if (type === 'MESSAGE') {
+      /* const usuarioId = req.body.user?.name;
+      const espacoId = req.body.space?.name;
+      const threadId = req.body.thread?.name;
+
+      await conn.execute(`
+    REPLACE INTO sessao_usuario (usuario_id, espaco_id, thread_id, atualizado_em)
+    VALUES (?, ?, ?, NOW())
+  `, [usuarioId, espacoId, threadId]);
+      conn.release();
+
       if (!messageText) {
         return res.json({
           text: 'Você mencionou o bot, mas não informou um comando. Use, por exemplo: /ajuda.'
         });
-      }
+      } */
 
       if (!messageText.startsWith('/')) {
         return res.json({
@@ -76,8 +98,8 @@ app.post('/', async (req, res) => {
       }
 
       const [rows] = await conn.execute(
-        'SELECT * FROM respostas WHERE tipo = ? AND gatilho = ? AND chatId = ?',
-        ['comando', comando, spaceId]
+        'SELECT * FROM respostas WHERE tipo IN (?, ?) AND gatilho = ? AND chatId = ?',
+        ['comando', 'botao', comando, spaceId]
       );
 
       if (rows.length > 0) {
@@ -100,6 +122,7 @@ app.post('/', async (req, res) => {
     return res.json({ text: 'Erro interno ao processar sua solicitação.' });
   } finally {
     if (conn) conn.release();
+    console.log('[DB] Conexão liberada');
   }
 });
 
@@ -111,8 +134,10 @@ cron.schedule('* * * * *', async () => {
   const agora = moment().format('HH:mm');
   const hoje = moment().format('YYYY-MM-DD');
   const diaSemana = moment().isoWeekday(); // 1 (segunda) a 7 (domingo)
-  const conn = await db.getConnection();
+  let conn
   try {
+    conn = await db.getConnection();
+    console.log('[DB] Conexão aberta');
     const [alertas] = await conn.execute(
       'SELECT * FROM alertas WHERE horario = ?',
       [agora]);
@@ -234,6 +259,7 @@ cron.schedule('* * * * *', async () => {
     console.error('Erro ao executar alerta:', err);
   } finally {
     if (conn) conn.release();
+    console.log('[DB] Conexão liberada');
   }
 });
 

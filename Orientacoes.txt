@@ -137,3 +137,12 @@ CREATE TABLE IF NOT EXISTS `botoes` (
   UNIQUE KEY `nome_chatId` (`nome`, `chatId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 botsuporte
+
+ALTER TABLE botoes ADD COLUMN acao VARCHAR(100) NOT NULL;
+ALTER TABLE respostas ADD COLUMN acao VARCHAR(100) NOT NULL;
+ALTER TABLE `log_respostas`
+CHANGE COLUMN `acao` `acaoLog` ENUM('INSERT','UPDATE','DELETE') NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci' AFTER `usuario`;
+  
+  ALTER TABLE `botoes`
+	DROP INDEX `nome_chatId`,
+	ADD UNIQUE INDEX `nome_chatId` (`acao`, `chatId`) USING BTREE;

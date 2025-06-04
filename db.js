@@ -7,7 +7,7 @@ const pool = mysql.createPool({
     database: 'botSuporte',
     port: 3306,
     waitForConnections: true,
-    connectionLimit: 10,
+    connectionLimit: 30,
     queueLimit: 0
 });
 

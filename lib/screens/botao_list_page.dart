@@ -4,7 +4,6 @@ import '../models/botao_model.dart';
 import '../services/botao_service.dart';
 import '../services/espaco_service.dart';
 import '../widget/botao_form_page.dart';
-import './espacos_popup.dart';
 
 class BotaoListPage extends StatefulWidget {
   const BotaoListPage({super.key});
@@ -66,6 +65,7 @@ class _BotaoListPageState extends State<BotaoListPage> {
                         chatIds: botao.chatIds,
                         texto: botao.texto,
                         botoes: botao.botoes,
+                        resposta: botao.resposta,
                       )
                       : botao,
             ),

@@ -1,8 +1,12 @@
+import 'dart:convert';
+
 class Resposta {
   int? id;
   String tipo;
   String gatilho;
-  String resposta;
+  final dynamic resposta;
+  List<String> botoes;
+  int? botaoId;
   int? proximo;
   String? chatId;
 
@@ -11,14 +15,18 @@ class Resposta {
     required this.tipo,
     required this.gatilho,
     required this.resposta,
+    this.botoes = const [],
+    this.botaoId,
     this.proximo,
     this.chatId,
   });
 
   factory Resposta.fromJson(Map<String, dynamic> json) {
+    String tipo = json['tipo'];
+
     return Resposta(
       id: json['id'],
-      tipo: json['tipo'],
+      tipo: tipo,
       gatilho: json['gatilho'],
       resposta: json['resposta'],
       proximo: json['proximo'],
@@ -28,9 +36,11 @@ class Resposta {
 
   Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'tipo': tipo,
       'gatilho': gatilho,
-      'resposta': resposta,
+      'resposta': resposta is String ? resposta : jsonEncode(resposta),
+      if (botaoId != null) 'botaoId': botaoId,
       'proximo': proximo,
       'chatId': chatId,
     };

@@ -5,7 +5,7 @@ async function sendMessageToChat(chatId, mensagem) {
   let conn;
   try {
     conn = await db.getConnection();
-
+    console.log('[DB] Conexão aberta');
     const [rows] = await conn.execute(
       'SELECT webhookUrl FROM espacos WHERE chatId = ?',
       [chatId]
@@ -28,6 +28,7 @@ async function sendMessageToChat(chatId, mensagem) {
     console.error(`❌ Erro ao enviar mensagem para ${chatId}:`, err.message);
   } finally {
     if (conn) conn.release();
+    console.log('[DB] Conexão liberada');
   }
 }
 

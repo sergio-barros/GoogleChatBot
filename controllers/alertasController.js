@@ -7,7 +7,7 @@ exports.listarAlertas = async (req, res) => {
 
     try {
         conn = await db.getConnection();
-
+        console.log('[DB] Conexão aberta');
         const [espacos] = await conn.execute(
             'SELECT chatId FROM usuarios_espacos WHERE usuario_id = ?',
             [usuarioId]
@@ -42,6 +42,7 @@ exports.listarAlertas = async (req, res) => {
         res.status(500).json({ erro: 'Erro ao listar alertas' });
     } finally {
         if (conn) conn.release();
+        console.log('[DB] Conexão liberada');
     }
 };
 
@@ -61,7 +62,7 @@ exports.cadastrarAlerta = async (req, res) => {
 
     try {
         conn = await db.getConnection();
-
+        console.log('[DB] Conexão aberta');
         // Verifica se o chatId pertence ao usuário
         const [verifica] = await conn.execute(
             'SELECT 1 FROM usuarios_espacos WHERE usuario_id = ? AND chatId = ?',
@@ -104,6 +105,7 @@ exports.cadastrarAlerta = async (req, res) => {
         return res.status(500).json({ erro: 'Erro ao atualizar resposta' });
     } finally {
         if (conn) conn.release();
+        console.log('[DB] Conexão liberada');
     }
 };
 
@@ -123,7 +125,7 @@ exports.atualizarAlerta = async (req, res) => {
 
     try {
         conn = await db.getConnection();
-
+        console.log('[DB] Conexão aberta');
         const [verifica] = await conn.execute(
             'SELECT 1 FROM usuarios_espacos WHERE usuario_id = ? AND chatId = ?',
             [usuarioId, chatId]
@@ -170,6 +172,7 @@ exports.atualizarAlerta = async (req, res) => {
         return res.status(500).json({ erro: 'Erro ao atualizar resposta' });
     } finally {
         if (conn) conn.release();
+        console.log('[DB] Conexão liberada');
     }
 };
 
@@ -179,6 +182,7 @@ exports.excluirAlerta = async (req, res) => {
 
     try {
         conn = await db.getConnection();
+        console.log('[DB] Conexão aberta');
         await conn.execute('DELETE FROM alertas WHERE id = ?', [id]);
         res.json({ sucesso: true });
     } catch (err) {
@@ -186,5 +190,6 @@ exports.excluirAlerta = async (req, res) => {
         res.status(500).json({ erro: 'Erro ao excluir alerta' });
     } finally {
         if (conn) conn.release();
+        console.log('[DB] Conexão liberada');
     }
 };

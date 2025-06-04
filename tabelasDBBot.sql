@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS `espacos` (
 CREATE TABLE IF NOT EXISTS `log_respostas` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `usuario` varchar(255) NOT NULL,
-  `acao` enum('INSERT','UPDATE','DELETE') NOT NULL,
+  `acaoLog` enum('INSERT','UPDATE','DELETE') NOT NULL,
   `resposta_id` int(11) DEFAULT NULL,
   `dados_anteriores` text DEFAULT NULL,
   `dados_novos` text DEFAULT NULL,

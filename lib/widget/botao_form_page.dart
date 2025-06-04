@@ -1,44 +1,73 @@
-import 'package:flutter/material.dart';
-import '../models/botao_model.dart';
-import '../services/botao_service.dart';
-import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:google_chat_bot/models/botao_model.dart';
 
 class BotaoFormPage extends StatefulWidget {
   final BotaoModel? botao;
-  const BotaoFormPage({super.key, this.botao});
+
+  const BotaoFormPage({Key? key, this.botao}) : super(key: key);
 
   @override
-  State<BotaoFormPage> createState() => _BotaoFormPageState();
+  _BotaoFormPageState createState() => _BotaoFormPageState();
 }
 
 class _BotaoFormPageState extends State<BotaoFormPage> {
+  final _formKey = GlobalKey<FormState>();
+  final TextEditingController _nomeController = TextEditingController();
+  final TextEditingController _descricaoController = TextEditingController();
+  final TextEditingController _tituloController = TextEditingController();
+  final TextEditingController _mensagemController = TextEditingController();
+  final TextEditingController _textoController = TextEditingController();
+  final TextEditingController _acaoController = TextEditingController();
+  final List<Map<String, String>> _botoes = [];
   List<String> chatIdsSelecionados = [];
   List<Map<String, String>> _espacos = [];
-  final _formKey = GlobalKey<FormState>();
-  final _nomeController = TextEditingController();
-  final _descricaoController = TextEditingController();
-  final _mensagemController = TextEditingController();
-  List<String> botoes = [];
 
   @override
   void initState() {
     super.initState();
-    _inicializarCampos();
-    carregarEspacos();
-  }
-
-  void _inicializarCampos() {
     final botao = widget.botao;
     if (botao != null) {
       _nomeController.text = botao.nome;
       _descricaoController.text = botao.descricao ?? '';
-      _mensagemController.text = botao.texto;
-      botoes = List<String>.from(botao.botoes);
-      if (botao.chatIds.isNotEmpty) {
-        chatIdsSelecionados = List<String>.from(botao.chatIds);
+      _textoController.text = botao.texto;
+      chatIdsSelecionados = List<String>.from(botao.chatIds);
+      _acaoController.text = botao.acao ?? '';
+
+      final card = botao.resposta['cards']?[0];
+      _tituloController.text = card?['header']?['title'] ?? '';
+      final widgetsRaw = card?['sections']?[0]?['widgets'];
+      final widgets =
+          (widgetsRaw is List)
+              ? widgetsRaw.whereType<Map<String, dynamic>>().toList()
+              : <Map<String, dynamic>>[];
+
+      final textParagraph = widgets.firstWhere(
+        (w) => w.containsKey('textParagraph'),
+        orElse:
+            () => {
+              'textParagraph': {'text': ''},
+            },
+      );
+      _mensagemController.text = textParagraph['textParagraph']['text'] ?? '';
+
+      final botoesList =
+          widgets.firstWhere(
+            (w) => w.containsKey('buttons'),
+            orElse: () => {'buttons': []},
+          )['buttons'];
+
+      _botoes.clear();
+      for (var botaoItem in botoesList) {
+        _botoes.add({
+          'texto': botaoItem['textButton']['text'],
+          'acao':
+              botaoItem['textButton']['onClick']['action']['actionMethodName'],
+        });
       }
     }
+    carregarEspacos();
   }
 
   Future<void> carregarEspacos() async {
@@ -65,94 +94,75 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
     }
   }
 
-  void adicionarBotao() async {
-    final controller = TextEditingController();
-    await showDialog(
-      context: context,
-      builder:
-          (_) => AlertDialog(
-            title: const Text('Texto do botão'),
-            content: TextField(controller: controller),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Cancelar'),
-              ),
-              TextButton(
-                onPressed: () {
-                  setState(() {
-                    botoes.add(controller.text);
-                  });
-                  Navigator.pop(context);
+  Map<String, dynamic> montarEstruturaGoogleChat(
+    String titulo,
+    String mensagem,
+    List<Map<String, String>> botoes,
+  ) {
+    return {
+      "cards": [
+        {
+          "header": {"title": titulo},
+          "sections": [
+            {
+              "widgets": [
+                {
+                  "textParagraph": {"text": mensagem},
                 },
-                child: const Text('Adicionar'),
-              ),
-            ],
-          ),
-    );
-  }
-
-  Widget construirCardPreview() {
-    return Card(
-      margin: const EdgeInsets.all(12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _mensagemController.text,
-              style: const TextStyle(fontSize: 16),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              children:
-                  botoes
-                      .map(
-                        (b) => ElevatedButton(onPressed: () {}, child: Text(b)),
-                      )
-                      .toList(),
-            ),
+                {
+                  "buttons":
+                      botoes.map((botao) {
+                        return {
+                          "textButton": {
+                            "text": botao['texto'],
+                            "onClick": {
+                              "action": {"actionMethodName": botao['acao']},
+                            },
+                          },
+                        };
+                      }).toList(),
+                },
+              ],
+            },
           ],
-        ),
-      ),
-    );
+        },
+      ],
+    };
   }
 
-  void salvarBotao() async {
+  void _salvar() async {
     if (_formKey.currentState!.validate() && chatIdsSelecionados.isNotEmpty) {
+      final estrutura = montarEstruturaGoogleChat(
+        _tituloController.text,
+        _mensagemController.text,
+        _botoes,
+      );
+
       for (final chatId in chatIdsSelecionados) {
         final botao = BotaoModel(
-          id: widget.botao?.id,
           nome: _nomeController.text,
           descricao: _descricaoController.text,
-          chatIds: widget.botao?.chatIds ?? chatIdsSelecionados,
-          texto: _mensagemController.text,
-          botoes: botoes,
+          chatIds: [chatId],
+          texto: _textoController.text,
+          botoes: _botoes,
+          resposta: estrutura,
+          acao: _acaoController.text.toString(),
         );
-        final service = BotaoService(chatId: chatId);
-        try {
-          await service.salvar(botao);
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Botão salvo com sucesso!'),
-                backgroundColor: Colors.green,
-              ),
-            );
-            await Future.delayed(const Duration(milliseconds: 500));
-            Navigator.pop(context);
-          }
-        } catch (e) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Erro ao salvar botão: $e'),
-                backgroundColor: Colors.red,
-              ),
-            );
-          }
+
+        final response = await http.post(
+          Uri.parse('http://localhost:3001/botoes'),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode(botao.toJson()),
+        );
+
+        if (response.statusCode == 200) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Botão salvo com sucesso!')));
+        } else {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Erro ao salvar botão')));
         }
       }
     } else {
@@ -162,87 +172,197 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Cadastro de Botão')),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
+  Widget buildPreview(Map<String, dynamic> estrutura) {
+    if (estrutura.isEmpty) return Container();
+
+    final card = estrutura['cards'][0];
+    final titulo = card['header']['title'];
+    final widgets = List<Map<String, dynamic>>.from(
+      card['sections'][0]['widgets'] ?? [],
+    );
+
+    final texto =
+        widgets.firstWhere(
+          (w) => w.containsKey('textParagraph'),
+          orElse:
+              () => {
+                'textParagraph': {'text': ''},
+              },
+        )['textParagraph']['text'];
+
+    final botoes =
+        widgets.firstWhere(
+          (w) => w.containsKey('buttons'),
+          orElse: () => {'buttons': []},
+        )['buttons'];
+
+    return Card(
+      margin: const EdgeInsets.only(top: 20),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextFormField(
-              controller: _nomeController,
-              decoration: const InputDecoration(labelText: 'Nome do botão'),
-              validator:
-                  (value) =>
-                      value == null || value.isEmpty ? 'Informe o nome' : null,
+            Text(
+              titulo,
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
-            TextFormField(
-              controller: _descricaoController,
-              decoration: const InputDecoration(
-                labelText: 'Descrição (opcional)',
-              ),
-            ),
-            TextFormField(
-              controller: _mensagemController,
-              decoration: const InputDecoration(labelText: 'Mensagem'),
-              validator:
-                  (value) =>
-                      value == null || value.isEmpty
-                          ? 'Informe a mensagem'
-                          : null,
-            ),
-            const SizedBox(height: 16),
-            if (_espacos.isNotEmpty)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Selecionar Espaços',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  ..._espacos.map(
-                    (e) => CheckboxListTile(
-                      value: chatIdsSelecionados.contains(e['chatId']),
-                      title: Text(e['chatDesc']!),
-                      onChanged: (val) {
-                        setState(() {
-                          if (val == true) {
-                            chatIdsSelecionados.add(e['chatId']!);
-                          } else {
-                            chatIdsSelecionados.remove(e['chatId']);
-                          }
-                        });
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
+            if (texto.isNotEmpty) Text(texto),
+            const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               children:
-                  botoes
-                      .map(
-                        (b) => Chip(
-                          label: Text(b),
-                          onDeleted: () => setState(() => botoes.remove(b)),
-                        ),
-                      )
-                      .toList(),
+                  botoes.map<Widget>((b) {
+                    final text = b['textButton']['text'];
+                    return ElevatedButton(onPressed: () {}, child: Text(text));
+                  }).toList(),
             ),
-            TextButton.icon(
-              onPressed: adicionarBotao,
-              icon: const Icon(Icons.add),
-              label: const Text('Adicionar botão'),
-            ),
-            const SizedBox(height: 24),
-            const Text('Prévia', style: TextStyle(fontWeight: FontWeight.bold)),
-            construirCardPreview(),
-            const SizedBox(height: 24),
-            ElevatedButton(onPressed: salvarBotao, child: const Text('Salvar')),
           ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final estruturaAtual = montarEstruturaGoogleChat(
+      _tituloController.text,
+      _mensagemController.text,
+      _botoes,
+    );
+
+    return Scaffold(
+      appBar: AppBar(title: Text('Cadastro de Botão')),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            children: [
+              TextFormField(
+                controller: _nomeController,
+                decoration: InputDecoration(labelText: 'Nome'),
+                validator:
+                    (value) => value!.isEmpty ? 'Campo obrigatório' : null,
+              ),
+              TextFormField(
+                controller: _descricaoController,
+                decoration: InputDecoration(labelText: 'Descrição'),
+              ),
+              TextFormField(
+                controller: _tituloController,
+                decoration: InputDecoration(labelText: 'Título da Mensagem'),
+                validator:
+                    (value) => value!.isEmpty ? 'Campo obrigatório' : null,
+              ),
+              TextFormField(
+                controller: _mensagemController,
+                decoration: InputDecoration(labelText: 'Corpo da Mensagem'),
+                maxLines: null,
+              ),
+              TextFormField(
+                controller: _textoController,
+                decoration: InputDecoration(labelText: 'Texto Auxiliar'),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _acaoController,
+                decoration: const InputDecoration(
+                  labelText: 'Ação (gatilho da resposta)',
+                ),
+                validator:
+                    (value) =>
+                        value == null || value.isEmpty
+                            ? 'Informe a ação'
+                            : null,
+              ),
+              if (_espacos.isNotEmpty)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Selecionar Espaços',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    Wrap(
+                      children:
+                          _espacos.map((e) {
+                            final chatId = e['chatId']!;
+                            return FilterChip(
+                              label: Text(e['chatDesc']!),
+                              selected: chatIdsSelecionados.contains(chatId),
+                              onSelected: (bool selected) {
+                                setState(() {
+                                  if (selected) {
+                                    chatIdsSelecionados.add(chatId);
+                                  } else {
+                                    chatIdsSelecionados.remove(chatId);
+                                  }
+                                });
+                              },
+                            );
+                          }).toList(),
+                    ),
+                  ],
+                ),
+              const SizedBox(height: 20),
+              Text('Botões'),
+              ..._botoes
+                  .map(
+                    (b) => ListTile(
+                      title: Text(b['texto']!),
+                      subtitle: Text(b['acao']!),
+                    ),
+                  )
+                  .toList(),
+              ElevatedButton(
+                onPressed: () async {
+                  final textoController = TextEditingController();
+                  final acaoController = TextEditingController();
+
+                  await showDialog(
+                    context: context,
+                    builder:
+                        (_) => AlertDialog(
+                          title: Text('Novo Botão'),
+                          content: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              TextField(
+                                controller: textoController,
+                                decoration: InputDecoration(labelText: 'Texto'),
+                              ),
+                              TextField(
+                                controller: acaoController,
+                                decoration: InputDecoration(labelText: 'Ação'),
+                              ),
+                            ],
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () {
+                                setState(() {
+                                  _botoes.add({
+                                    'texto': textoController.text,
+                                    'acao': acaoController.text,
+                                  });
+                                });
+                                Navigator.pop(context);
+                              },
+                              child: Text('Adicionar'),
+                            ),
+                          ],
+                        ),
+                  );
+                },
+                child: Text('Adicionar Botão'),
+              ),
+              buildPreview(estruturaAtual),
+              const SizedBox(height: 20),
+              ElevatedButton(onPressed: _salvar, child: Text('Salvar')),
+            ],
+          ),
         ),
       ),
     );
