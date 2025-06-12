@@ -51,7 +51,7 @@ exports.listarRespostas = async (req, res) => {
 exports.cadastrarResposta = async (req, res) => {
     const { tipo, gatilho, resposta, proximo, chatId } = req.body;
     const usuarioId = req.user.id;
-    const usuario = req.headers['x-user-email'] || 'desconhecido';
+    const usuario = req.user.email || 'desconhecido';
     let conn;
 
     try {
@@ -119,7 +119,7 @@ exports.atualizarResposta = async (req, res) => {
     const { id } = req.params;
     const { tipo, gatilho, resposta, proximo, chatId } = req.body;
     const usuarioId = req.user.id;
-    const usuario = req.headers['x-user-email'] || 'desconhecido';
+    const usuario = req.user.email || 'desconhecido';
     let conn;
 
     try {

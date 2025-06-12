@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../screens/home_page.dart';
 import 'trocar_senha_dialog.dart';
+import 'package:google_chat_bot/global.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -41,6 +42,8 @@ class _LoginPageState extends State<LoginPage> {
               builder: (_) => TrocarSenhaDialog(email: emailCtrl.text),
             );
           } else {
+            Global.usuarioEmail = email;
+            Global.usuarioNome = data['nome'];
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(builder: (_) => HomePage(admin: data['admin'])),

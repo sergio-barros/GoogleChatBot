@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_chat_bot/models/botao_model.dart';
 import 'package:google_chat_bot/services/botao_service.dart';
 import 'package:google_chat_bot/services/espaco_service.dart';
@@ -28,6 +29,7 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
   @override
   void initState() {
     super.initState();
+
     _botaoId = widget.botao?.id;
     final botao = widget.botao;
     if (botao != null) {
@@ -140,10 +142,57 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
     };
   }
 
+  Future<String?> _validarAcao(String acao) async {
+    final invalid = RegExp(r'[\sáéíóúàèìòùãõâêôçÁÉÍÓÚÀÈÌÒÙÃÕÂÊÔÇ]');
+    if (invalid.hasMatch(acao)) {
+      return 'A ação não pode conter espaços ou acentos.';
+    }
+
+    // A validação de duplicidade só deve ocorrer ao cadastrar (POST)
+    if (widget.botao?.id != null) return null;
+    if (chatIdSelecionado == null) return null;
+
+    try {
+      final botoes = await BotaoService(chatId: chatIdSelecionado).listar();
+      final duplicado =
+          botoes.where((b) => b.acao != null && b.acao == acao).toList();
+      if (duplicado.isNotEmpty) {
+        final b = duplicado.first;
+        // Busca o chatDesc referente ao chatId do botão
+        final espaco = _espacos.firstWhere(
+          (e) => e['chatId'] == b.chatId,
+          orElse: () => {'chatDesc': b.chatId ?? ''},
+        );
+        final desc = espaco['chatDesc'] ?? b.chatId ?? '';
+        return 'A ação já está vinculada ao botão ${b.nome} no espaço $desc.';
+      }
+    } catch (_) {}
+
+    return null;
+  }
+
   void _salvar() async {
     if (!(_formKey.currentState!.validate() && chatIdSelecionado != null)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Preencha os campos obrigatórios!')),
+      );
+      return;
+    }
+
+    final erro = await _validarAcao(_acaoController.text);
+    if (erro != null) {
+      await showDialog(
+        context: context,
+        builder:
+            (_) => AlertDialog(
+              content: Text(erro),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('OK'),
+                ),
+              ],
+            ),
       );
       return;
     }
@@ -274,17 +323,6 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
                 decoration: InputDecoration(labelText: 'Texto Auxiliar'),
               ),
               const SizedBox(height: 16),
-              TextFormField(
-                controller: _acaoController,
-                decoration: const InputDecoration(
-                  labelText: 'Ação (gatilho da resposta)',
-                ),
-                validator:
-                    (value) =>
-                        value == null || value.isEmpty
-                            ? 'Informe a ação'
-                            : null,
-              ),
               if (_espacos.isNotEmpty)
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -320,6 +358,21 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
                     ),
                   ],
                 ),
+              TextFormField(
+                controller: _acaoController,
+                decoration: const InputDecoration(
+                  labelText: 'Ação (gatilho da resposta)',
+                ),
+                enabled: chatIdSelecionado != null,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9_-]')),
+                ],
+                validator:
+                    (value) =>
+                        value == null || value.isEmpty
+                            ? 'Informe a ação'
+                            : null,
+              ),
               const SizedBox(height: 20),
               Text('Botões'),
               ..._botoes.asMap().entries.map((entry) {
