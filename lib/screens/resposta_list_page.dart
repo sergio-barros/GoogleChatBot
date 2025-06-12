@@ -20,6 +20,7 @@ String? _chatSelecionado;
 List<Map<String, String>> _espacos = [];
 List<Resposta> _respostas = [];
 List<BotaoModel> _botoesDisponiveis = [];
+// ignore: unused_element
 List<String> _acoesDisponiveis = [];
 
 class RespostaListPageState extends State<RespostaListPage> {

@@ -22,6 +22,7 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
   final TextEditingController _textoController = TextEditingController();
   final TextEditingController _acaoController = TextEditingController();
   final List<Map<String, String>> _botoes = [];
+  // ignore: unused_field
   int? _botaoId;
   String? chatIdSelecionado;
   List<Map<String, String>> _espacos = [];
