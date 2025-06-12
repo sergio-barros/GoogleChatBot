@@ -26,14 +26,16 @@ exports.listarBotoes = async (req, res) => {
 
 
 exports.cadastrarBotao = async (req, res) => {
-    console.log('Recebido:', req.body);
-    const { nome, descricao, resposta, chatIds, acao } = req.body;
+    console.log('Recebido  Cadastrar:', req.body);
+    const { nome, descricao, resposta, chatId, acao } = req.body;
 
-    if (!Array.isArray(chatIds) || chatIds.length === 0) {
-        return res.status(400).json({ erro: 'Informe pelo menos um chatId' });
+    if (!chatId || typeof chatId !== 'string') {
+        console.log('Caiu no chatId (cadastrar)');
+        return res.status(400).json({ erro: 'Informe um chatId válido' });
     }
 
     if (!resposta || typeof resposta !== 'object') {
+        console.log('Caiu na resposta (cadastrar)');
         return res.status(400).json({ erro: 'Resposta inválida' });
     }
 
@@ -44,14 +46,12 @@ exports.cadastrarBotao = async (req, res) => {
         const query = 'INSERT INTO botoes (nome, descricao, resposta, chatId, acao) VALUES (?, ?, ?, ?, ?)';
         const respostaStr = JSON.stringify(resposta);
 
-        for (const chatId of chatIds) {
-            await conn.execute(query, [nome, descricao, respostaStr, chatId, acao]);
-        }
+        await conn.execute(query, [nome, descricao, respostaStr, chatId, acao]);
 
         res.status(200).json({ sucesso: true });
     } catch (err) {
-        console.error('Erro ao salvar botões:', err);
-        res.status(500).json({ erro: 'Erro ao salvar botões' });
+        console.error('Erro ao salvar botão (err):', err);
+        res.status(500).json({ erro: 'Erro ao salvar botão (500)' });
     } finally {
         if (conn) conn.release();
         console.log('[DB] Conexão liberada');
@@ -59,26 +59,40 @@ exports.cadastrarBotao = async (req, res) => {
 };
 
 exports.atualizarBotao = async (req, res) => {
+    console.log('Recebido Atualizar:', req.body);
     const { id } = req.params;
     const { nome, descricao, resposta, chatId, acao } = req.body;
+
+    if (!chatId || typeof chatId !== 'string') {
+        console.log('Caiu no chatId (atualizar)');
+        return res.status(400).json({ erro: 'Informe um chatId válido' });
+    }
+
+    if (!resposta || typeof resposta !== 'object') {
+        console.log('Caiu na resposta (atualizar)');
+        return res.status(400).json({ erro: 'Resposta inválida' });
+    }
+
     let conn;
     try {
         conn = await db.getConnection();
         console.log('[DB] Conexão aberta');
-        await conn.execute(
-            'UPDATE botoes SET nome = ?, descricao = ?, resposta = ?, chatId = ?, acao = ? WHERE id = ?',
-            [nome, descricao, JSON.stringify(resposta), chatId, acao, id]
-        );
+        const query = 'UPDATE botoes SET nome = ?, descricao = ?, resposta = ?, chatId = ?, acao = ? WHERE id = ?';
+        const respostaStr = JSON.stringify(resposta);
+
+        await conn.execute(query, [nome, descricao, respostaStr, chatId, acao, id]);
+
         console.log('Passou no atualizarBotao');
         res.status(200).json({ sucesso: true });
     } catch (err) {
-        console.error('Erro ao atualizar botão:', err);
-        res.status(500).json({ erro: 'Erro ao atualizar botão' });
+        console.error('Erro ao atualizar botão (err):', err);
+        res.status(500).json({ erro: 'Erro ao atualizar botão (500)' });
     } finally {
-        conn.release();
+        if (conn) conn.release();
         console.log('[DB] Conexão liberada');
     }
 };
+
 
 exports.excluirBotao = async (req, res) => {
     const { id } = req.params;

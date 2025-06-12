@@ -4,7 +4,7 @@ class BotaoModel {
   final int? id;
   final String nome;
   final String? descricao;
-  final List<String> chatIds;
+  final String? chatId;
   final String texto;
   final List<Map<String, String>> botoes;
   final Map<String, dynamic> resposta;
@@ -14,7 +14,7 @@ class BotaoModel {
     this.id,
     required this.nome,
     this.descricao,
-    required this.chatIds,
+    required this.chatId,
     required this.texto,
     required this.botoes,
     required this.resposta,
@@ -26,10 +26,7 @@ class BotaoModel {
       id: json['id'],
       nome: json['nome'],
       descricao: json['descricao'],
-      chatIds:
-          (json['chatId'] is List)
-              ? List<String>.from(json['chatId'])
-              : [json['chatId']?.toString() ?? ''],
+      chatId: json['chatId'],
       texto: json['texto'] ?? '',
       botoes:
           (json['botoes'] != null)
@@ -49,14 +46,14 @@ class BotaoModel {
 
   Map<String, dynamic> toJson() {
     return {
-      if (id != null) 'id': id,
+      'id': id,
       'nome': nome,
       'descricao': descricao,
-      'chatIds': chatIds,
       'texto': texto,
       'botoes': botoes,
       'resposta': resposta,
       'acao': acao,
+      'chatId': chatId,
     };
   }
 
@@ -64,7 +61,7 @@ class BotaoModel {
     return BotaoModel(
       nome: nome,
       descricao: descricao,
-      chatIds: List<String>.from(chatIds),
+      chatId: chatId,
       texto: texto,
       botoes: List<Map<String, String>>.from(botoes),
       resposta: Map<String, dynamic>.from(resposta),

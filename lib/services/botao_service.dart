@@ -34,11 +34,19 @@ class BotaoService {
   }
 
   Future<void> salvar(BotaoModel botao) async {
+    print("ID: ${botao.id}");
     final uri =
         botao.id == null
             ? Uri.parse('$baseUrl/botoes')
             : Uri.parse('$baseUrl/botoes/${botao.id}');
-    final body = jsonEncode(botao.toJson());
+
+    final Map<String, dynamic> jsonMap = botao.toJson();
+    /*  if (botao.id != null) {
+      jsonMap['chatId'] = botao.chatId.isNotEmpty ? botao.chatId : '';
+      jsonMap.remove('chatIds');
+    } */
+
+    final body = jsonEncode(jsonMap);
     final headers = {'Content-Type': 'application/json'};
 
     final response =
@@ -50,7 +58,7 @@ class BotaoService {
     print("📥 Body: ${response.body}"); */
 
     if (response.statusCode != 200) {
-      throw Exception('Erro ao salvar botão');
+      throw Exception('Erro ao salvar ou atualizar botão (service)');
     }
   }
 

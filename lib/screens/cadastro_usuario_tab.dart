@@ -89,9 +89,19 @@ class _CadastroUsuarioTabState extends State<CadastroUsuarioTab> {
         _chatIdValido = true;
       });
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Erro ao cadastrar usuário.')),
-      );
+      String mensagemErro = 'Erro ao cadastrar usuário.';
+      try {
+        final Map<String, dynamic> jsonBody = jsonDecode(response.body);
+        if (jsonBody.containsKey('erro')) {
+          mensagemErro = jsonBody['erro'];
+        }
+      } catch (_) {
+        // Se der erro no parse do JSON, mantém mensagem padrão
+      }
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(mensagemErro)));
     }
   }
 

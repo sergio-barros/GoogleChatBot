@@ -29,7 +29,7 @@ class _BotaoListPageState extends State<BotaoListPage> {
       setState(() {
         _espacos = espacos;
         if (_espacos.isNotEmpty) {
-          chatIdSelecionado = _espacos.first['chatId'];
+          //chatIdSelecionado = _espacos.first['chatId'];
           carregarBotoes();
         }
       });
@@ -59,10 +59,10 @@ class _BotaoListPageState extends State<BotaoListPage> {
               botao:
                   duplicar && botao != null
                       ? BotaoModel(
-                        id: null,
+                        //id: null,
                         nome: '${botao.nome} (cópia)',
                         descricao: botao.descricao,
-                        chatIds: botao.chatIds,
+                        chatId: botao.chatId,
                         texto: botao.texto,
                         botoes: botao.botoes,
                         resposta: botao.resposta,
