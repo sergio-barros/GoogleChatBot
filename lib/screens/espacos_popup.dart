@@ -17,14 +17,41 @@ class EspacosPopup extends StatefulWidget {
 }
 
 class _EspacosPopupState extends State<EspacosPopup> {
-  List<String> espacosSelecionados = [];
+  List<Map<String, String>> espacosSelecionados = [];
   final TextEditingController _buscaController = TextEditingController();
-  List<String> sugestoes = [];
+  List<Map<String, String>> sugestoes = [];
 
   @override
   void initState() {
     super.initState();
-    espacosSelecionados = [...widget.espacosAtuais];
+    _carregarSelecionados();
+  }
+
+  Future<void> _carregarSelecionados() async {
+    final List<Map<String, String>> carregados = [];
+    for (final id in widget.espacosAtuais) {
+      try {
+        final response = await http.get(
+          Uri.parse('http://localhost:3001/espacos?pesquisa=$id'),
+        );
+        if (response.statusCode == 200) {
+          final List dados = json.decode(response.body);
+          final espaco = dados.firstWhere(
+            (e) => e['chatId'] == id,
+            orElse: () => null,
+          );
+          if (espaco != null) {
+            carregados.add({
+              'chatId': espaco['chatId'].toString(),
+              'chatDesc': (espaco['chatDesc'] ?? espaco['chatId']).toString(),
+            });
+            continue;
+          }
+        }
+      } catch (_) {}
+      carregados.add({'chatId': id, 'chatDesc': id});
+    }
+    setState(() => espacosSelecionados = carregados);
   }
 
   Future<void> buscarEspacos(String termo) async {
@@ -38,16 +65,27 @@ class _EspacosPopupState extends State<EspacosPopup> {
       final dados = json.decode(response.body);
       setState(() {
         sugestoes =
-            List<String>.from(
-              dados.map((e) => e['chatId']),
-            ).where((chatId) => !espacosSelecionados.contains(chatId)).toList();
+            (dados as List)
+                .map<Map<String, String>>(
+                  (e) => {
+                    'chatId': e['chatId'].toString(),
+                    'chatDesc': (e['chatDesc'] ?? e['chatId']).toString(),
+                  },
+                )
+                .where(
+                  (e) =>
+                      !espacosSelecionados.any(
+                        (sel) => sel['chatId'] == e['chatId'],
+                      ),
+                )
+                .toList();
       });
     }
   }
 
-  void adicionarEspaco(String chatId) {
+  void adicionarEspaco(Map<String, String> espaco) {
     setState(() {
-      espacosSelecionados.add(chatId);
+      espacosSelecionados.add(espaco);
       sugestoes.clear();
       _buscaController.clear();
     });
@@ -56,7 +94,9 @@ class _EspacosPopupState extends State<EspacosPopup> {
   void removerEspaco(String chatId) {
     if (espacosSelecionados.length > 1) {
       setState(() {
-        espacosSelecionados.remove(chatId);
+        espacosSelecionados.removeWhere(
+          (element) => element['chatId'] == chatId,
+        );
       });
     }
   }
@@ -73,12 +113,12 @@ class _EspacosPopupState extends State<EspacosPopup> {
             children:
                 espacosSelecionados
                     .map(
-                      (chatId) => Chip(
-                        label: Text(chatId),
+                      (espaco) => Chip(
+                        label: Text(espaco['chatDesc'] ?? espaco['chatId']!),
                         deleteIcon: const Icon(Icons.close),
                         onDeleted:
                             espacosSelecionados.length > 1
-                                ? () => removerEspaco(chatId)
+                                ? () => removerEspaco(espaco['chatId']!)
                                 : null,
                       ),
                     )
@@ -96,9 +136,10 @@ class _EspacosPopupState extends State<EspacosPopup> {
           const SizedBox(height: 8),
           if (sugestoes.isNotEmpty)
             ...sugestoes.map(
-              (chatId) => ListTile(
-                title: Text(chatId),
-                onTap: () => adicionarEspaco(chatId),
+              (espaco) => ListTile(
+                title: Text(espaco['chatDesc'] ?? espaco['chatId']!),
+                subtitle: Text(espaco['chatId']!),
+                onTap: () => adicionarEspaco(espaco),
               ),
             ),
         ],
@@ -110,7 +151,9 @@ class _EspacosPopupState extends State<EspacosPopup> {
         ),
         ElevatedButton(
           onPressed: () {
-            widget.onSalvar(espacosSelecionados);
+            widget.onSalvar(
+              espacosSelecionados.map((e) => e['chatId']!).toList(),
+            );
             Navigator.pop(context);
           },
           child: const Text('Salvar'),

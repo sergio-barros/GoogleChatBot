@@ -52,7 +52,7 @@ app.post('/', async (req, res) => {
       } */
 
       if (action) {
-        console.log('Acation:', action);
+        console.log('Action:', action);
         const [rows] = await conn.execute(
           'SELECT * FROM respostas WHERE tipo = ? AND gatilho = ? AND chatId = ?',
           ['botao', action, spaceId]

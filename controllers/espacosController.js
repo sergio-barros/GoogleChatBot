@@ -55,7 +55,7 @@ exports.buscarEspacos = async (req, res) => {
         conn = await db.getConnection();
         console.log('[DB] Conexão aberta');
         const [espacos] = await conn.execute(
-            `SELECT chatId FROM espacos WHERE chatId LIKE ? OR chatDesc LIKE ? LIMIT 20`,
+            `SELECT chatId, chatDesc FROM espacos WHERE chatId LIKE ? OR chatDesc LIKE ? LIMIT 20`,
             [`%${termo}%`, `%${termo}%`]
         );
         res.json(espacos);

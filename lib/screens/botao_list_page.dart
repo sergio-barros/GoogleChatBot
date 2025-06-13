@@ -47,6 +47,31 @@ class _BotaoListPageState extends State<BotaoListPage> {
     }
   }
 
+  void _confirmDelete(int id) {
+    showDialog(
+      context: context,
+      builder:
+          (_) => AlertDialog(
+            title: const Text('Excluir Botão'),
+            content: const Text('Tem certeza que deseja excluir este botão?'),
+            actions: [
+              TextButton(
+                onPressed: () async {
+                  Navigator.pop(context);
+                  await BotaoService().excluir(id);
+                  carregarBotoes();
+                },
+                child: const Text('Sim'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancelar'),
+              ),
+            ],
+          ),
+    );
+  }
+
   Future<void> navegarParaFormulario({
     BotaoModel? botao,
     bool duplicar = false,
@@ -124,6 +149,10 @@ class _BotaoListPageState extends State<BotaoListPage> {
                       IconButton(
                         icon: const Icon(Icons.edit),
                         onPressed: () => navegarParaFormulario(botao: botao),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete, color: Colors.red),
+                        onPressed: () => _confirmDelete(botao.id!),
                       ),
                     ],
                   ),

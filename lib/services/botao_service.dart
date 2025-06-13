@@ -73,4 +73,11 @@ class BotaoService {
       throw Exception('Erro ao carregar ações');
     }
   }
+
+  Future<void> excluir(int id) async {
+    final response = await http.delete(Uri.parse('$baseUrl/botoes/$id'));
+    if (response.statusCode != 200) {
+      throw Exception('Erro ao excluir botão');
+    }
+  }
 }
