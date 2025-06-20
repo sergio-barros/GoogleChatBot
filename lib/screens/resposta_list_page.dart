@@ -1,5 +1,5 @@
 import 'dart:convert';
-
+import '../services/espaco_service.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../models/resposta.dart';
@@ -42,6 +42,7 @@ class RespostaListPageState extends State<RespostaListPage> {
     try {
       final response = await http.get(
         Uri.parse('http://localhost:3001/botoes'),
+        headers: {'X-User-Email': Global.usuarioEmail},
       );
       if (response.statusCode == 200) {
         final List dados = jsonDecode(response.body);
@@ -84,29 +85,11 @@ class RespostaListPageState extends State<RespostaListPage> {
   }
 
   Future<void> _carregarEspacos() async {
-    print('🔁 Recarregando espaços...');
-    final response = await http.get(
-      Uri.parse('http://localhost:3001/espacos-do-usuario'),
-    );
-    if (response.statusCode == 200) {
-      final List dados = json.decode(response.body);
-      setState(() {
-        _espacos =
-            dados
-                .map<Map<String, String>>(
-                  (e) => {
-                    'chatId': e['chatId'].toString(),
-                    'chatDesc': (e['chatDesc'] ?? e['chatId']).toString(),
-                  },
-                )
-                .toList();
-        /*  if (_espacos.isNotEmpty &&
-            !_espacos.any((e) => e['chatId'] == _chatSelecionado)) {
-          _chatSelecionado = _espacos.first['chatId'];
-        } */
-      });
-      print('Espaços carregados: $_espacos');
-    }
+    final dados = await EspacoService().listarEspacosDoUsuario();
+    setState(() {
+      _espacos = dados;
+    });
+    print('Espaços carregados: $_espacos');
   }
 
   Future<void> _loadRespostas() async {

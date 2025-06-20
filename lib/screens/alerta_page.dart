@@ -1,9 +1,8 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import '../models/alerta.dart';
 import '../services/alerta_service.dart';
 import '../services/api_service.dart';
+import '../services/espaco_service.dart';
 
 const Map<int, String> nomesDias = {
   1: 'Seg',
@@ -37,23 +36,10 @@ class _AlertaPageState extends State<AlertaPage> {
   List<Alerta> _alertas = [];
 
   Future<void> _carregarEspacos() async {
-    final response = await http.get(
-      Uri.parse('http://localhost:3001/espacos-do-usuario'),
-    );
-    if (response.statusCode == 200) {
-      final List dados = json.decode(response.body);
-      setState(() {
-        _espacos =
-            dados
-                .map<Map<String, String>>(
-                  (e) => {
-                    'chatId': e['chatId'].toString(),
-                    'chatDesc': (e['chatDesc'] ?? e['chatId']).toString(),
-                  },
-                )
-                .toList();
-      });
-    }
+    final dados = await EspacoService().listarEspacosDoUsuario();
+    setState(() {
+      _espacos = dados;
+    });
   }
 
   Future<void> _carregarAlertas() async {

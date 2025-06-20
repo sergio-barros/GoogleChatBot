@@ -1,66 +1,4 @@
 --=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-CRIAÇÃO BANCO:
---=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
--- Cria o banco de dados (se ainda não existir)
-CREATE DATABASE IF NOT EXISTS botSuporte;
-USE botSuporte;
-
--- Tabela de respostas (com suporte a fluxo)
-CREATE TABLE respostas (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  tipo ENUM('comando', 'palavra') NOT NULL,
-  gatilho VARCHAR(100) NOT NULL,
-  resposta TEXT NOT NULL,
-  proximo INT DEFAULT NULL,
-  UNIQUE KEY (tipo, gatilho)
-);
-
--- Tabela de sessões de usuários por espaço (grupo ou DM)
-CREATE TABLE sessao_usuario (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  usuario_id VARCHAR(255) NOT NULL,     -- Ex: user.name
-  espaco_id VARCHAR(255) NOT NULL,      -- Ex: space.name
-  ultimo_id_resposta INT DEFAULT NULL,
-  atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  UNIQUE KEY (usuario_id, espaco_id)
-);
-
-USE botSuporte;
-
-CREATE TABLE log_respostas (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  usuario VARCHAR(255) NOT NULL,
-  acao ENUM('INSERT', 'UPDATE', 'DELETE') NOT NULL,
-  resposta_id INT,
-  dados_anteriores TEXT,
-  dados_novos TEXT,
-  data_hora TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-USE botSuporte;
-
-CREATE TABLE usuarios (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  email VARCHAR(255) NOT NULL UNIQUE,
-  senha VARCHAR(255) NOT NULL,
-  nome VARCHAR(255)
-);
-
-CREATE TABLE alertas (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    mensagem TEXT NOT NULL,
-    horario VARCHAR(5) NOT NULL,
-    recorrencia ENUM('nenhum', 'diario', 'semanal', 'mensal') DEFAULT 'nenhum',
-    intervalo INT DEFAULT NULL,
-    data_fim DATE DEFAULT NULL,
-    qtd_maxima INT DEFAULT NULL,
-    criado_em DATETIME DEFAULT CURRENT_TIMESTAMP,
-    atualizado_em DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    chatId VARCHAR(255) DEFAULT NULL
-);
-
-
---=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 STARTAR O AMBIENTE/APLICAÇÃO
 --=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 Executar o NGROK no PowerShell (você tem está dentro do diretório onde está o executável):
@@ -87,16 +25,22 @@ Executar o NGROK no PowerShell (você tem está dentro do diretório onde está 
 	
 Execute a aplicação com NodeJS (no meu VS Code npm run start-tudo)
 
+--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=
+ATUALIZAR SERVIDOR:
 Após ajustar algo no VS Code, execute:
 flutter clean
 flutter build web (verifique se os arquivos do diretório build/web estão com a data de modificação recente. Esses arquivos devem ser extraidos diretamente na pasta rais do projeto no servidor em questão)
+Além dos arquivos acima, os outros arquivos a serem colocados na raiz são: /utils, /controllers, api.js, index.cjs, db.js, package.json, package-lock.json
+mv /home/local_sergiobarros/manifest.zip /opt/google-chat-bot/
+unzip "nome_do_arquivo"
+--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=
 
 NGROK:
-Consultar URL para aplicar nas configurações da API Chat Google: curl http://localhost:4040/api/tunnels
+Consultar URL para aplicar nas configurações da API Chat Google: curl http://10.180.100.99:4040/api/tunnels
 systemctl daemon-reload
 systemctl restart ngrok.service
 systemctl status ngrok.service
-curl http://localhost:4040/api/tunnels
+curl http://10.180.100.99:4040/api/tunnels
 
 SERVIÇOS:
 Diretório: /etc/systemd/system/
@@ -106,9 +50,6 @@ systemctl status google-chat-bot-core.service
 
 MONITORAR LOG APLICAÇÃO SERVIDOR:
 journalctl -u google-chat-bot-core.service -f
-
-Para a interação com botões funcionar, é preciso habilitar Dialogflow CX
-
 
 Ajustes no banco:
 

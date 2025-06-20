@@ -16,7 +16,10 @@ class ApiService {
       url += '?chatId=$chatId';
     }
 
-    final response = await http.get(Uri.parse(url));
+    final response = await http.get(
+      Uri.parse(url),
+      headers: {'X-User-Email': Global.usuarioEmail},
+    );
     if (response.statusCode == 200) {
       final List dados = jsonDecode(response.body);
       return dados.map((e) => LogResposta.fromJson(e)).toList();
@@ -32,7 +35,10 @@ class ApiService {
       url += '?chatId=$chatId';
     }
 
-    final response = await http.get(Uri.parse(url));
+    final response = await http.get(
+      Uri.parse(url),
+      headers: {'X-User-Email': Global.usuarioEmail},
+    );
     if (response.statusCode == 200) {
       final List<dynamic> dados = jsonDecode(response.body);
       return dados.map((e) => Alerta.fromJson(e)).toList();
@@ -48,7 +54,10 @@ class ApiService {
       url += '?chatId=$chatId';
     }
 
-    final response = await http.get(Uri.parse(url));
+    final response = await http.get(
+      Uri.parse(url),
+      headers: {'X-User-Email': Global.usuarioEmail},
+    );
     if (response.statusCode == 200) {
       final List<dynamic> dados = jsonDecode(response.body);
       return dados.map((e) => Resposta.fromJson(e)).toList();

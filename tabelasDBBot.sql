@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS `alertas` (
   `dataInicio` date DEFAULT NULL,
   `dias_semana` varchar(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=50 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=52 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Exportação de dados foi desmarcado.
 
@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS `botoes` (
   `acao` varchar(100) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `nome_chatId` (`acao`,`chatId`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=40 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Exportação de dados foi desmarcado.
 
@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS `espacos` (
   `mensagem_padrao` text DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `chatId` (`chatId`)
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Exportação de dados foi desmarcado.
 
@@ -74,7 +74,7 @@ CREATE TABLE IF NOT EXISTS `log_respostas` (
   `data_hora` timestamp NULL DEFAULT current_timestamp(),
   `chatId` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=128 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=150 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Exportação de dados foi desmarcado.
 
@@ -88,7 +88,7 @@ CREATE TABLE IF NOT EXISTS `respostas` (
   `chatId` varchar(255) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `tipo_gatilho_chatid` (`tipo`,`gatilho`,`chatId`)
-) ENGINE=InnoDB AUTO_INCREMENT=76 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=85 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Exportação de dados foi desmarcado.
 
@@ -117,7 +117,7 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
   `status` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Exportação de dados foi desmarcado.
 

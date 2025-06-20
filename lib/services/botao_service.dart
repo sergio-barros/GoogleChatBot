@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/botao_model.dart';
+import '../global.dart';
 
 class BotaoService {
   final String? chatId;
@@ -14,13 +15,12 @@ class BotaoService {
         chatId != null && chatId!.isNotEmpty
             ? Uri.parse('$baseUrl/botoes?chatId=$chatId')
             : Uri.parse('$baseUrl/botoes');
+    final response = await http.get(
+      uri,
+      headers: {'X-User-Email': Global.usuarioEmail},
+    );
 
-    final response = await http.get(uri);
-
-    /*     print("📥 Status: ${response.statusCode}");
-    print("📥 Body: ${response.body}");
-    print('📥 Status: ${response.statusCode}');
-    print('📥 Body: ${response.body}'); */
+    //final response = await http.get(uri);
 
     final contentType = response.headers['content-type'] ?? '';
     if (response.statusCode == 200 &&
@@ -53,9 +53,6 @@ class BotaoService {
         botao.id == null
             ? await http.post(uri, body: body, headers: headers)
             : await http.put(uri, body: body, headers: headers);
-
-    /*  print("📥 Status: ${response.statusCode}");
-    print("📥 Body: ${response.body}"); */
 
     if (response.statusCode != 200) {
       throw Exception('Erro ao salvar ou atualizar botão (service)');

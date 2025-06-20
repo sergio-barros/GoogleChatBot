@@ -20,12 +20,23 @@ const alertasController = require('./controllers/alertasController');
 const logsController = require('./controllers/logsController');
 
 // Middleware simulado de autenticação (substituir futuramente)
-app.use((req, res, next) => {
-    // Em produção, substituir isso por um middleware JWT ou sessão
-    req.user = {
-        id: 1, // usuário mockado
-        email: req.headers['x-user-email'] || 'admin@example.com'
-    };
+app.use(async (req, res, next) => {
+    const email = req.headers['x-user-email'] || 'admin@example.com';
+    let userId = null;
+
+    try {
+        const conn = await db.getConnection();
+        const [rows] = await conn.execute(
+            'SELECT id FROM usuarios WHERE email = ? LIMIT 1',
+            [email]
+        );
+        if (rows.length > 0) userId = rows[0].id;
+        conn.release();
+    } catch (err) {
+        console.error('Erro ao identificar usuário:', err);
+    }
+
+    req.user = { id: userId, email };
     next();
 });
 

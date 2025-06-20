@@ -1,19 +1,41 @@
 const db = require('../db');
 
 exports.listarBotoes = async (req, res) => {
+    const usuarioId = req.user.id;
+    const chatId = req.query.chatId;
     let conn;
 
     try {
         conn = await db.getConnection();
         console.log('[DB] Conexão aberta');
-        const chatId = req.query.chatId;
 
-        if (!chatId) {
-            const [rows] = await conn.query('SELECT * FROM botoes');
-            return res.json(rows);
+        const [espacos] = await conn.execute(
+            'SELECT chatId FROM usuarios_espacos WHERE usuario_id = ?',
+            [usuarioId]
+        );
+
+        const chatIds = espacos.map(e => e.chatId);
+
+        if (chatIds.length === 0) {
+            return res.json([]);
         }
 
-        const [rows] = await conn.query('SELECT * FROM botoes WHERE chatId = ?', [chatId]);
+        let rows;
+        if (chatId) {
+            if (!chatIds.includes(chatId)) {
+                return res.status(403).json({ erro: 'Espaço não autorizado' });
+            }
+            [rows] = await conn.execute(
+                'SELECT * FROM botoes WHERE chatId = ?',
+                [chatId]
+            );
+        } else {
+            [rows] = await conn.query(
+                'SELECT * FROM botoes WHERE chatId IN (?)',
+                [chatIds]
+            );
+        }
+
         res.json(rows);
     } catch (err) {
         console.error('Erro ao listar botões:', err);
