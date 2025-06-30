@@ -16,10 +16,13 @@ class BotaoFormPage extends StatefulWidget {
 class _BotaoFormPageState extends State<BotaoFormPage> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _nomeController = TextEditingController();
+  final TextEditingController _descricaoController = TextEditingController();
   final TextEditingController _tituloController = TextEditingController();
   final TextEditingController _mensagemController = TextEditingController();
+  final TextEditingController _textoController = TextEditingController();
   final TextEditingController _acaoController = TextEditingController();
   final List<Map<String, String>> _botoes = [];
+  String? _acaoError;
   // ignore: unused_field
   int? _botaoId;
   String? chatIdSelecionado;
@@ -138,7 +141,7 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
   }
 
   Future<String?> _validarAcao(String acao) async {
-    final invalid = RegExp(r'[\sáéíóúàèìòùãõâêôçÁÉÍÓÚÀÈÌÒÙÃÕÂÊÔÇ]');
+    final invalid = RegExp(r'[^A-Za-z0-9_-]');
     if (invalid.hasMatch(acao)) {
       return 'A ação não pode conter espaços ou acentos.';
     }
@@ -345,13 +348,30 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
                 ),
               TextFormField(
                 controller: _acaoController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Ação (gatilho da resposta)',
+                  errorText: _acaoError,
                 ),
                 enabled: chatIdSelecionado != null,
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9_-]')),
-                ],
+                onChanged: (value) {
+                  final sanitized = value.replaceAll(
+                    RegExp(r'[^A-Za-z0-9_-]'),
+                    '',
+                  );
+                  if (sanitized != value) {
+                    _acaoController.text = sanitized;
+                    _acaoController.selection = TextSelection.fromPosition(
+                      TextPosition(offset: sanitized.length),
+                    );
+                    setState(
+                      () =>
+                          _acaoError =
+                              'A ação não pode conter espaços ou acentos.',
+                    );
+                  } else if (_acaoError != null) {
+                    setState(() => _acaoError = null);
+                  }
+                },
                 validator:
                     (value) =>
                         value == null || value.isEmpty
@@ -382,7 +402,8 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
                           await showDialog(
                             context: context,
                             builder: (_) {
-                              String? error;
+                              String? acaoError;
+                              String? textoError;
                               return StatefulBuilder(
                                 builder:
                                     (context, setStateDialog) => AlertDialog(
@@ -392,22 +413,23 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
                                         children: [
                                           TextField(
                                             controller: textoController,
-                                            decoration: const InputDecoration(
+                                            decoration: InputDecoration(
                                               labelText: 'Texto',
+                                              errorText: textoError,
                                             ),
                                           ),
                                           TextField(
                                             controller: acaoController,
                                             decoration: InputDecoration(
                                               labelText: 'Ação',
-                                              errorText: error,
+                                              errorText: acaoError,
                                             ),
                                             onChanged: (value) {
-                                              final invalid = RegExp(
-                                                r'[\sáéíóúàèìòùãõâêôçÁÉÍÓÚÀÈÌÒÙÃÕÂÊÔÇ]',
-                                              );
                                               final sanitized = value
-                                                  .replaceAll(invalid, '');
+                                                  .replaceAll(
+                                                    RegExp(r'[^A-Za-z0-9_-]'),
+                                                    '',
+                                                  );
                                               if (sanitized != value) {
                                                 acaoController.text = sanitized;
                                                 acaoController.selection =
@@ -419,16 +441,12 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
                                                     );
                                                 setStateDialog(
                                                   () =>
-                                                      error =
+                                                      acaoError =
                                                           'A ação não pode conter espaços ou acentos.',
                                                 );
-                                              } else {
+                                              } else if (acaoError != null) {
                                                 setStateDialog(
-                                                  () =>
-                                                      error =
-                                                          sanitized.isEmpty
-                                                              ? 'Informe a ação'
-                                                              : null,
+                                                  () => acaoError = null,
                                                 );
                                               }
                                             },
@@ -438,13 +456,20 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
                                       actions: [
                                         TextButton(
                                           onPressed: () {
-                                            if (acaoController.text.isEmpty ||
-                                                error != null) {
+                                            if (textoController.text.isEmpty ||
+                                                acaoController.text.isEmpty ||
+                                                acaoError != null) {
                                               setStateDialog(() {
+                                                if (textoController
+                                                    .text
+                                                    .isEmpty) {
+                                                  textoError =
+                                                      'Informe o texto';
+                                                }
                                                 if (acaoController
                                                     .text
                                                     .isEmpty) {
-                                                  error = 'Informe a ação';
+                                                  acaoError = 'Informe a ação';
                                                 }
                                               });
                                               return;
@@ -487,7 +512,8 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
                   await showDialog(
                     context: context,
                     builder: (_) {
-                      String? error;
+                      String? acaoError;
+                      String? textoError;
                       return StatefulBuilder(
                         builder:
                             (context, setStateDialog) => AlertDialog(
@@ -497,22 +523,20 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
                                 children: [
                                   TextField(
                                     controller: textoController,
-                                    decoration: const InputDecoration(
+                                    decoration: InputDecoration(
                                       labelText: 'Texto',
+                                      errorText: textoError,
                                     ),
                                   ),
                                   TextField(
                                     controller: acaoController,
                                     decoration: InputDecoration(
                                       labelText: 'Ação',
-                                      errorText: error,
+                                      errorText: acaoError,
                                     ),
                                     onChanged: (value) {
-                                      final invalid = RegExp(
-                                        r'[\sáéíóúàèìòùãõâêôçÁÉÍÓÚÀÈÌÒÙÃÕÂÊÔÇ]',
-                                      );
                                       final sanitized = value.replaceAll(
-                                        invalid,
+                                        RegExp(r'[^A-Za-z0-9_-]'),
                                         '',
                                       );
                                       if (sanitized != value) {
@@ -525,17 +549,11 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
                                             );
                                         setStateDialog(
                                           () =>
-                                              error =
+                                              acaoError =
                                                   'A ação não pode conter espaços ou acentos.',
                                         );
-                                      } else {
-                                        setStateDialog(
-                                          () =>
-                                              error =
-                                                  sanitized.isEmpty
-                                                      ? 'Informe a ação'
-                                                      : null,
-                                        );
+                                      } else if (acaoError != null) {
+                                        setStateDialog(() => acaoError = null);
                                       }
                                     },
                                   ),
@@ -544,11 +562,15 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
                               actions: [
                                 TextButton(
                                   onPressed: () {
-                                    if (acaoController.text.isEmpty ||
-                                        error != null) {
+                                    if (textoController.text.isEmpty ||
+                                        acaoController.text.isEmpty ||
+                                        acaoError != null) {
                                       setStateDialog(() {
+                                        if (textoController.text.isEmpty) {
+                                          textoError = 'Informe o texto';
+                                        }
                                         if (acaoController.text.isEmpty) {
-                                          error = 'Informe a ação';
+                                          acaoError = 'Informe a ação';
                                         }
                                       });
                                       return;
