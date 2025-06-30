@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_chat_bot/models/botao_model.dart';
 import 'package:google_chat_bot/services/botao_service.dart';
 import 'package:google_chat_bot/services/espaco_service.dart';
@@ -16,10 +15,8 @@ class BotaoFormPage extends StatefulWidget {
 class _BotaoFormPageState extends State<BotaoFormPage> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _nomeController = TextEditingController();
-  final TextEditingController _descricaoController = TextEditingController();
   final TextEditingController _tituloController = TextEditingController();
   final TextEditingController _mensagemController = TextEditingController();
-  final TextEditingController _textoController = TextEditingController();
   final TextEditingController _acaoController = TextEditingController();
   final List<Map<String, String>> _botoes = [];
   String? _acaoError;
