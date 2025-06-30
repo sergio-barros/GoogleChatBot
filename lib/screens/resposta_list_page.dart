@@ -99,6 +99,14 @@ class RespostaListPageState extends State<RespostaListPage> {
     });
   }
 
+  String _obterNomeEspaco(String? chatId) {
+    final espaco = _espacos.firstWhere(
+      (e) => e['chatId'] == chatId,
+      orElse: () => <String, String>{},
+    );
+    return espaco['nome'] ?? chatId ?? '';
+  }
+
   void _showFormDialog({Resposta? respostaExistente}) async {
     final gatilhoCtrl = TextEditingController(
       text: respostaExistente?.gatilho ?? '',
@@ -111,6 +119,16 @@ class RespostaListPageState extends State<RespostaListPage> {
     );
     tipoSelecionado = respostaExistente?.tipo ?? '';
     BotaoModel? botaoSelecionado;
+
+    if (respostaExistente != null && respostaExistente.tipo == 'botao') {
+      try {
+        botaoSelecionado = _botoesDisponiveis.firstWhere(
+          (b) => b.acao == respostaExistente.gatilho,
+        );
+      } catch (_) {
+        botaoSelecionado = null;
+      }
+    }
 
     final formKey = GlobalKey<FormState>();
     String? chatIdSelecionadoForm = respostaExistente?.chatId;
@@ -472,10 +490,19 @@ class RespostaListPageState extends State<RespostaListPage> {
                               margin: const EdgeInsets.symmetric(vertical: 8),
                               child: ListTile(
                                 title: Text(
-                                  '${r.tipo} → ${r.gatilho}',
+                                  'Tipo: ${r.tipo}',
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w600,
                                   ),
+                                ),
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('Ação: ${r.gatilho}'),
+                                    Text(
+                                      'Espaço: ${_obterNomeEspaco(r.chatId)}',
+                                    ),
+                                  ],
                                 ),
                                 isThreeLine: true,
                                 trailing: Row(
