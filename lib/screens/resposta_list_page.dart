@@ -477,10 +477,6 @@ class RespostaListPageState extends State<RespostaListPage> {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                subtitle: Text(
-                                  '${r.resposta}\nPróximo: \${r.proximo ?? "Nenhum"}',
-                                  style: const TextStyle(height: 1.4),
-                                ),
                                 isThreeLine: true,
                                 trailing: Row(
                                   mainAxisSize: MainAxisSize.min,

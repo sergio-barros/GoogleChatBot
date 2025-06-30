@@ -63,7 +63,6 @@ exports.cadastrarAlerta = async (req, res) => {
     try {
         conn = await db.getConnection();
         console.log('[DB] Conexão aberta');
-        // Verifica se o chatId pertence ao usuário
         const [verifica] = await conn.execute(
             'SELECT 1 FROM usuarios_espacos WHERE usuario_id = ? AND chatId = ?',
             [usuarioId, chatId]

@@ -84,7 +84,6 @@ CREATE TABLE IF NOT EXISTS `respostas` (
   `tipo` enum('comando','botao') NOT NULL,
   `gatilho` varchar(100) NOT NULL,
   `resposta` text NOT NULL,
-  `proximo` int(11) DEFAULT NULL,
   `chatId` varchar(255) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `tipo_gatilho_chatid` (`tipo`,`gatilho`,`chatId`)

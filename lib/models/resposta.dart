@@ -7,7 +7,6 @@ class Resposta {
   final dynamic resposta;
   List<String> botoes;
   int? botaoId;
-  int? proximo;
   String? chatId;
 
   Resposta({
@@ -17,7 +16,6 @@ class Resposta {
     required this.resposta,
     this.botoes = const [],
     this.botaoId,
-    this.proximo,
     this.chatId,
   });
 
@@ -29,7 +27,6 @@ class Resposta {
       tipo: tipo,
       gatilho: json['gatilho'],
       resposta: json['resposta'],
-      proximo: json['proximo'],
       chatId: json['chatId'],
     );
   }
@@ -41,7 +38,6 @@ class Resposta {
       'gatilho': gatilho,
       'resposta': resposta is String ? resposta : jsonEncode(resposta),
       if (botaoId != null) 'botaoId': botaoId,
-      'proximo': proximo,
       'chatId': chatId,
     };
   }
