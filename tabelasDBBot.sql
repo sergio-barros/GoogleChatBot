@@ -38,7 +38,6 @@ CREATE TABLE IF NOT EXISTS `alertas` (
 CREATE TABLE IF NOT EXISTS `botoes` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `nome` varchar(100) NOT NULL,
-  `descricao` text DEFAULT NULL,
   `resposta` text NOT NULL,
   `chatId` varchar(255) NOT NULL,
   `criado_em` datetime DEFAULT current_timestamp(),

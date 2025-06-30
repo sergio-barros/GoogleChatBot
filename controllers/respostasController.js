@@ -67,6 +67,7 @@ exports.cadastrarResposta = async (req, res) => {
         );
 
         if (verifica.length === 0) {
+            console.log('ChatId:', chatId);
             return res.status(403).json({ erro: 'Usuário não tem permissão para este espaço' });
         }
 

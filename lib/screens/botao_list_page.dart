@@ -86,9 +86,7 @@ class _BotaoListPageState extends State<BotaoListPage> {
                       ? BotaoModel(
                         //id: null,
                         nome: '${botao.nome} (cópia)',
-                        descricao: botao.descricao,
                         chatId: botao.chatId,
-                        texto: botao.texto,
                         botoes: botao.botoes,
                         resposta: botao.resposta,
                       )
@@ -134,7 +132,6 @@ class _BotaoListPageState extends State<BotaoListPage> {
                 final botao = _botoes[index];
                 return ListTile(
                   title: Text(botao.nome),
-                  subtitle: Text(botao.texto),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [

@@ -49,7 +49,7 @@ exports.listarBotoes = async (req, res) => {
 
 exports.cadastrarBotao = async (req, res) => {
     console.log('Recebido  Cadastrar:', req.body);
-    const { nome, descricao, resposta, chatId, acao } = req.body;
+    const { nome, resposta, chatId, acao } = req.body;
 
     if (!chatId || typeof chatId !== 'string') {
         console.log('Caiu no chatId (cadastrar)');
@@ -65,10 +65,10 @@ exports.cadastrarBotao = async (req, res) => {
     try {
         conn = await db.getConnection();
         console.log('[DB] Conexão aberta');
-        const query = 'INSERT INTO botoes (nome, descricao, resposta, chatId, acao) VALUES (?, ?, ?, ?, ?)';
+        const query = 'INSERT INTO botoes (nome, resposta, chatId, acao) VALUES (?, ?, ?, ?, ?)';
         const respostaStr = JSON.stringify(resposta);
 
-        await conn.execute(query, [nome, descricao, respostaStr, chatId, acao]);
+        await conn.execute(query, [nome, respostaStr, chatId, acao]);
 
         res.status(200).json({ sucesso: true });
     } catch (err) {
@@ -83,7 +83,7 @@ exports.cadastrarBotao = async (req, res) => {
 exports.atualizarBotao = async (req, res) => {
     console.log('Recebido Atualizar:', req.body);
     const { id } = req.params;
-    const { nome, descricao, resposta, chatId, acao } = req.body;
+    const { nome, resposta, chatId, acao } = req.body;
 
     if (!chatId || typeof chatId !== 'string') {
         console.log('Caiu no chatId (atualizar)');
@@ -99,10 +99,10 @@ exports.atualizarBotao = async (req, res) => {
     try {
         conn = await db.getConnection();
         console.log('[DB] Conexão aberta');
-        const query = 'UPDATE botoes SET nome = ?, descricao = ?, resposta = ?, chatId = ?, acao = ? WHERE id = ?';
+        const query = 'UPDATE botoes SET nome = ?, resposta = ?, chatId = ?, acao = ? WHERE id = ?';
         const respostaStr = JSON.stringify(resposta);
 
-        await conn.execute(query, [nome, descricao, respostaStr, chatId, acao, id]);
+        await conn.execute(query, [nome, respostaStr, chatId, acao, id]);
 
         console.log('Passou no atualizarBotao');
         res.status(200).json({ sucesso: true });

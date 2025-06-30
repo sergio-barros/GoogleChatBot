@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../global.dart';
 
 class AlertaService {
   static const String baseUrl = 'http://localhost:3001/alertas';
@@ -7,7 +8,10 @@ class AlertaService {
   static Future<bool> adicionarAlerta(Map<String, dynamic> alerta) async {
     final response = await http.post(
       Uri.parse(baseUrl),
-      headers: {'Content-Type': 'application/json'},
+      headers: {
+        'Content-Type': 'application/json',
+        'X-User-Email': Global.usuarioEmail,
+      },
       body: jsonEncode(alerta),
     );
 
@@ -19,7 +23,10 @@ class AlertaService {
   }
 
   static Future<List<Map<String, dynamic>>> listarAlertas() async {
-    final response = await http.get(Uri.parse(baseUrl));
+    final response = await http.get(
+      Uri.parse(baseUrl),
+      headers: {'X-User-Email': Global.usuarioEmail},
+    );
     if (response.statusCode == 200) {
       final List dados = jsonDecode(response.body);
       return dados.map((e) => Map<String, dynamic>.from(e)).toList();
@@ -28,7 +35,10 @@ class AlertaService {
   }
 
   static Future<bool> excluirAlerta(int id) async {
-    final response = await http.delete(Uri.parse('$baseUrl/$id'));
+    final response = await http.delete(
+      Uri.parse('$baseUrl/$id'),
+      headers: {'X-User-Email': Global.usuarioEmail},
+    );
     if (response.statusCode == 200) return true;
     throw Exception('Erro ao excluir alerta');
   }
@@ -39,7 +49,10 @@ class AlertaService {
   ) async {
     final response = await http.put(
       Uri.parse('$baseUrl/$id'),
-      headers: {'Content-Type': 'application/json'},
+      headers: {
+        'Content-Type': 'application/json',
+        'X-User-Email': Global.usuarioEmail,
+      },
       body: jsonEncode(alerta),
     );
     if (response.statusCode == 200) return true;

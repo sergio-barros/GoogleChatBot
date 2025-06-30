@@ -16,10 +16,8 @@ class BotaoFormPage extends StatefulWidget {
 class _BotaoFormPageState extends State<BotaoFormPage> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _nomeController = TextEditingController();
-  final TextEditingController _descricaoController = TextEditingController();
   final TextEditingController _tituloController = TextEditingController();
   final TextEditingController _mensagemController = TextEditingController();
-  final TextEditingController _textoController = TextEditingController();
   final TextEditingController _acaoController = TextEditingController();
   final List<Map<String, String>> _botoes = [];
   // ignore: unused_field
@@ -35,8 +33,6 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
     final botao = widget.botao;
     if (botao != null) {
       _nomeController.text = botao.nome;
-      _descricaoController.text = botao.descricao ?? '';
-      _textoController.text = botao.texto;
       if (botao.chatId != null) {
         chatIdSelecionado = botao.chatId;
       }
@@ -99,10 +95,8 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
   @override
   void dispose() {
     _nomeController.dispose();
-    _descricaoController.dispose();
     _tituloController.dispose();
     _mensagemController.dispose();
-    _textoController.dispose();
     _acaoController.dispose();
     super.dispose();
   }
@@ -207,9 +201,7 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
     final botao = BotaoModel(
       id: widget.botao?.id,
       nome: _nomeController.text,
-      descricao: _descricaoController.text,
       chatId: chatIdSelecionado,
-      texto: _textoController.text,
       botoes: _botoes,
       resposta: estrutura,
       acao: _acaoController.text.toString(),
@@ -305,10 +297,6 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
                     (value) => value!.isEmpty ? 'Campo obrigatório' : null,
               ),
               TextFormField(
-                controller: _descricaoController,
-                decoration: InputDecoration(labelText: 'Descrição'),
-              ),
-              TextFormField(
                 controller: _tituloController,
                 decoration: InputDecoration(labelText: 'Título da Mensagem'),
                 validator:
@@ -318,10 +306,6 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
                 controller: _mensagemController,
                 decoration: InputDecoration(labelText: 'Corpo da Mensagem'),
                 maxLines: null,
-              ),
-              TextFormField(
-                controller: _textoController,
-                decoration: InputDecoration(labelText: 'Texto Auxiliar'),
               ),
               const SizedBox(height: 16),
               if (_espacos.isNotEmpty)
@@ -397,41 +381,89 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
 
                           await showDialog(
                             context: context,
-                            builder:
-                                (_) => AlertDialog(
-                                  title: Text('Editar Botão'),
-                                  content: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      TextField(
-                                        controller: textoController,
-                                        decoration: InputDecoration(
-                                          labelText: 'Texto',
-                                        ),
+                            builder: (_) {
+                              String? error;
+                              return StatefulBuilder(
+                                builder:
+                                    (context, setStateDialog) => AlertDialog(
+                                      title: const Text('Editar Botão'),
+                                      content: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          TextField(
+                                            controller: textoController,
+                                            decoration: const InputDecoration(
+                                              labelText: 'Texto',
+                                            ),
+                                          ),
+                                          TextField(
+                                            controller: acaoController,
+                                            decoration: InputDecoration(
+                                              labelText: 'Ação',
+                                              errorText: error,
+                                            ),
+                                            onChanged: (value) {
+                                              final invalid = RegExp(
+                                                r'[\sáéíóúàèìòùãõâêôçÁÉÍÓÚÀÈÌÒÙÃÕÂÊÔÇ]',
+                                              );
+                                              final sanitized = value
+                                                  .replaceAll(invalid, '');
+                                              if (sanitized != value) {
+                                                acaoController.text = sanitized;
+                                                acaoController.selection =
+                                                    TextSelection.fromPosition(
+                                                      TextPosition(
+                                                        offset:
+                                                            sanitized.length,
+                                                      ),
+                                                    );
+                                                setStateDialog(
+                                                  () =>
+                                                      error =
+                                                          'A ação não pode conter espaços ou acentos.',
+                                                );
+                                              } else {
+                                                setStateDialog(
+                                                  () =>
+                                                      error =
+                                                          sanitized.isEmpty
+                                                              ? 'Informe a ação'
+                                                              : null,
+                                                );
+                                              }
+                                            },
+                                          ),
+                                        ],
                                       ),
-                                      TextField(
-                                        controller: acaoController,
-                                        decoration: InputDecoration(
-                                          labelText: 'Ação',
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () {
+                                            if (acaoController.text.isEmpty ||
+                                                error != null) {
+                                              setStateDialog(() {
+                                                if (acaoController
+                                                    .text
+                                                    .isEmpty) {
+                                                  error = 'Informe a ação';
+                                                }
+                                              });
+                                              return;
+                                            }
+
+                                            setState(() {
+                                              _botoes[index] = {
+                                                'texto': textoController.text,
+                                                'acao': acaoController.text,
+                                              };
+                                            });
+                                            Navigator.pop(context);
+                                          },
+                                          child: const Text('Salvar'),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () {
-                                        setState(() {
-                                          _botoes[index] = {
-                                            'texto': textoController.text,
-                                            'acao': acaoController.text,
-                                          };
-                                        });
-                                        Navigator.pop(context);
-                                      },
-                                      child: Text('Salvar'),
+                                      ],
                                     ),
-                                  ],
-                                ),
+                              );
+                            },
                           );
                         },
                       ),
@@ -454,40 +486,91 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
 
                   await showDialog(
                     context: context,
-                    builder:
-                        (_) => AlertDialog(
-                          title: Text('Novo Botão'),
-                          content: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              TextField(
-                                controller: textoController,
-                                decoration: InputDecoration(labelText: 'Texto'),
+                    builder: (_) {
+                      String? error;
+                      return StatefulBuilder(
+                        builder:
+                            (context, setStateDialog) => AlertDialog(
+                              title: const Text('Novo Botão'),
+                              content: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  TextField(
+                                    controller: textoController,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Texto',
+                                    ),
+                                  ),
+                                  TextField(
+                                    controller: acaoController,
+                                    decoration: InputDecoration(
+                                      labelText: 'Ação',
+                                      errorText: error,
+                                    ),
+                                    onChanged: (value) {
+                                      final invalid = RegExp(
+                                        r'[\sáéíóúàèìòùãõâêôçÁÉÍÓÚÀÈÌÒÙÃÕÂÊÔÇ]',
+                                      );
+                                      final sanitized = value.replaceAll(
+                                        invalid,
+                                        '',
+                                      );
+                                      if (sanitized != value) {
+                                        acaoController.text = sanitized;
+                                        acaoController.selection =
+                                            TextSelection.fromPosition(
+                                              TextPosition(
+                                                offset: sanitized.length,
+                                              ),
+                                            );
+                                        setStateDialog(
+                                          () =>
+                                              error =
+                                                  'A ação não pode conter espaços ou acentos.',
+                                        );
+                                      } else {
+                                        setStateDialog(
+                                          () =>
+                                              error =
+                                                  sanitized.isEmpty
+                                                      ? 'Informe a ação'
+                                                      : null,
+                                        );
+                                      }
+                                    },
+                                  ),
+                                ],
                               ),
-                              TextField(
-                                controller: acaoController,
-                                decoration: InputDecoration(labelText: 'Ação'),
-                              ),
-                            ],
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () {
-                                setState(() {
-                                  _botoes.add({
-                                    'texto': textoController.text,
-                                    'acao': acaoController.text,
-                                  });
-                                });
-                                Navigator.pop(context);
-                              },
-                              child: Text('Adicionar'),
+                              actions: [
+                                TextButton(
+                                  onPressed: () {
+                                    if (acaoController.text.isEmpty ||
+                                        error != null) {
+                                      setStateDialog(() {
+                                        if (acaoController.text.isEmpty) {
+                                          error = 'Informe a ação';
+                                        }
+                                      });
+                                      return;
+                                    }
+
+                                    setState(() {
+                                      _botoes.add({
+                                        'texto': textoController.text,
+                                        'acao': acaoController.text,
+                                      });
+                                    });
+                                    Navigator.pop(context);
+                                  },
+                                  child: const Text('Adicionar'),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                      );
+                    },
                   );
                 },
-                child: Text('Adicionar Botão'),
+                child: const Text('Adicionar Botão'),
               ),
               buildPreview(estruturaAtual),
               const SizedBox(height: 20),
