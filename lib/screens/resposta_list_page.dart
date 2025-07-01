@@ -416,10 +416,7 @@ class RespostaListPageState extends State<RespostaListPage> {
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Gerenciar Respostas'),
-            Text(Global.usuarioNome, style: const TextStyle(fontSize: 14)),
-          ],
+          children: [const Text('Gerenciar Respostas')],
         ),
         actions: [
           IconButton(

@@ -292,22 +292,42 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
             children: [
               TextFormField(
                 controller: _nomeController,
-                decoration: InputDecoration(labelText: 'Nome'),
+                decoration: const InputDecoration(
+                  labelText: 'Nome',
+                  contentPadding: EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 12,
+                  ),
+                ),
                 validator:
                     (value) => value!.isEmpty ? 'Campo obrigatório' : null,
               ),
+              const SizedBox(height: 12),
               TextFormField(
                 controller: _tituloController,
-                decoration: InputDecoration(labelText: 'Título da Mensagem'),
+                decoration: const InputDecoration(
+                  labelText: 'Título da Mensagem',
+                  contentPadding: EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 12,
+                  ),
+                ),
                 validator:
                     (value) => value!.isEmpty ? 'Campo obrigatório' : null,
               ),
+              const SizedBox(height: 12),
               TextFormField(
                 controller: _mensagemController,
-                decoration: InputDecoration(labelText: 'Corpo da Mensagem'),
+                decoration: const InputDecoration(
+                  labelText: 'Corpo da Mensagem',
+                  contentPadding: EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 12,
+                  ),
+                ),
                 maxLines: null,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               if (_espacos.isNotEmpty)
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -343,11 +363,16 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
                     ),
                   ],
                 ),
+              const SizedBox(height: 12),
               TextFormField(
                 controller: _acaoController,
                 decoration: InputDecoration(
                   labelText: 'Ação (gatilho da resposta)',
                   errorText: _acaoError,
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 12,
+                  ),
                 ),
                 enabled: chatIdSelecionado != null,
                 onChanged: (value) {
@@ -375,7 +400,7 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
                             ? 'Informe a ação'
                             : null,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
               Text('Botões'),
               ..._botoes.asMap().entries.map((entry) {
                 final index = entry.key;
@@ -415,6 +440,7 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
                                               errorText: textoError,
                                             ),
                                           ),
+                                          const SizedBox(height: 10),
                                           TextField(
                                             controller: acaoController,
                                             decoration: InputDecoration(
@@ -525,6 +551,7 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
                                       errorText: textoError,
                                     ),
                                   ),
+                                  const SizedBox(height: 10),
                                   TextField(
                                     controller: acaoController,
                                     decoration: InputDecoration(
@@ -592,7 +619,7 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
                 child: const Text('Adicionar Botão'),
               ),
               buildPreview(estruturaAtual),
-              const SizedBox(height: 20),
+              const SizedBox(height: 15),
               ElevatedButton(onPressed: _salvar, child: Text('Salvar')),
             ],
           ),

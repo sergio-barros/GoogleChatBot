@@ -33,107 +33,22 @@ class HomePage extends StatelessWidget {
           ),
         ],
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: maxWidth),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Card(
-                  elevation: 4,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 16,
-                    ),
-                    leading: const Icon(
-                      Icons.smart_button,
-                      size: 32,
-                      color: Colors.indigo,
-                    ),
-                    title: const Text(
-                      'Gerenciar Botões',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    onTap: () {
-                      Navigator.pushNamed(context, '/botoes');
-                    },
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Card(
-                  elevation: 4,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 16,
-                    ),
-                    leading: const Icon(
-                      Icons.chat,
-                      size: 32,
-                      color: Colors.blue,
-                    ),
-                    title: const Text(
-                      'Gerenciar Respostas do Bot',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const RespostaListPage(),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Card(
-                  elevation: 4,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 16,
-                    ),
-                    leading: const Icon(
-                      Icons.notifications_active,
-                      size: 32,
-                      color: Colors.orange,
-                    ),
-                    title: const Text(
-                      'Gerenciar Alertas Programados',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const AlertaPage()),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 20),
-                if (admin == 1)
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFFF1F8E9), Color(0xFFE8F5E9)],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: maxWidth),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
                   Card(
                     elevation: 4,
                     shape: RoundedRectangleBorder(
@@ -145,12 +60,40 @@ class HomePage extends StatelessWidget {
                         vertical: 16,
                       ),
                       leading: const Icon(
-                        Icons.admin_panel_settings,
+                        Icons.smart_button,
                         size: 32,
-                        color: Colors.green,
+                        color: Colors.indigo,
                       ),
                       title: const Text(
-                        'Administração',
+                        'Gerenciar Botões',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      onTap: () {
+                        Navigator.pushNamed(context, '/botoes');
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 0),
+                  Card(
+                    elevation: 4,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 16,
+                      ),
+                      leading: const Icon(
+                        Icons.chat,
+                        size: 32,
+                        color: Colors.blue,
+                      ),
+                      title: const Text(
+                        'Gerenciar Respostas do Bot',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -159,12 +102,80 @@ class HomePage extends StatelessWidget {
                       onTap: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const AdminPage()),
+                          MaterialPageRoute(
+                            builder: (_) => const RespostaListPage(),
+                          ),
                         );
                       },
                     ),
                   ),
-              ],
+                  const SizedBox(height: 0),
+                  Card(
+                    elevation: 4,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 16,
+                      ),
+                      leading: const Icon(
+                        Icons.notifications_active,
+                        size: 32,
+                        color: Colors.orange,
+                      ),
+                      title: const Text(
+                        'Gerenciar Alertas Programados',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const AlertaPage()),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 0),
+                  if (admin == 1)
+                    Card(
+                      elevation: 4,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 16,
+                        ),
+                        leading: const Icon(
+                          Icons.admin_panel_settings,
+                          size: 32,
+                          color: Colors.green,
+                        ),
+                        title: const Text(
+                          'Administração',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const AdminPage(),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

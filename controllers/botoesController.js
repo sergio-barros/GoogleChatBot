@@ -65,7 +65,7 @@ exports.cadastrarBotao = async (req, res) => {
     try {
         conn = await db.getConnection();
         console.log('[DB] Conexão aberta');
-        const query = 'INSERT INTO botoes (nome, resposta, chatId, acao) VALUES (?, ?, ?, ?, ?)';
+        const query = 'INSERT INTO botoes (nome, resposta, chatId, acao) VALUES (?, ?, ?, ?)';
         const respostaStr = JSON.stringify(resposta);
 
         await conn.execute(query, [nome, respostaStr, chatId, acao]);
