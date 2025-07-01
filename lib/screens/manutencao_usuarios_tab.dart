@@ -135,6 +135,7 @@ class _ManutencaoUsuariosTabState extends State<ManutencaoUsuariosTab> {
                                               margin:
                                                   const EdgeInsets.symmetric(
                                                     vertical: 4,
+                                                    horizontal: 30,
                                                   ),
                                               padding: const EdgeInsets.all(8),
                                               decoration: BoxDecoration(
@@ -151,7 +152,7 @@ class _ManutencaoUsuariosTabState extends State<ManutencaoUsuariosTab> {
                                                               .shade300,
                                                 ),
                                                 borderRadius:
-                                                    BorderRadius.circular(8),
+                                                    BorderRadius.circular(10),
                                               ),
                                               child: Row(
                                                 crossAxisAlignment:
@@ -174,99 +175,128 @@ class _ManutencaoUsuariosTabState extends State<ManutencaoUsuariosTab> {
                                                       });
                                                     },
                                                   ),
-                                                  SizedBox(
-                                                    width: 350,
-                                                    child: TextField(
-                                                      controller:
-                                                          TextEditingController(
-                                                            text:
-                                                                usuario['nome'],
-                                                          ),
-                                                      decoration:
-                                                          const InputDecoration(
-                                                            labelText: 'Nome',
-                                                          ),
-                                                      onChanged: (val) {
-                                                        usuarios[index]['nome'] =
-                                                            val;
-                                                        marcarModificado(id);
-                                                      },
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: 300,
-                                                    child: TextField(
-                                                      controller:
-                                                          TextEditingController(
-                                                            text:
-                                                                usuario['email'],
-                                                          ),
-                                                      decoration:
-                                                          const InputDecoration(
-                                                            labelText: 'Email',
-                                                          ),
-                                                      onChanged: (val) {
-                                                        usuarios[index]['email'] =
-                                                            val;
-                                                        marcarModificado(id);
-                                                      },
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: 150,
-                                                    child: TextField(
-                                                      obscureText: true,
-                                                      decoration:
-                                                          const InputDecoration(
-                                                            labelText:
-                                                                'Nova Senha',
-                                                          ),
-                                                      onChanged: (val) {
-                                                        usuarios[index]['senha'] =
-                                                            val;
-                                                        marcarModificado(id);
-                                                      },
-                                                    ),
-                                                  ),
-                                                  ElevatedButton(
-                                                    onPressed: () async {
-                                                      final chatIds = List<
-                                                        String
-                                                      >.from(
-                                                        usuario['chatIds'] ??
-                                                            [],
-                                                      );
-                                                      final novos = await showDialog<
-                                                        List<String>
-                                                      >(
-                                                        context: context,
-                                                        builder:
-                                                            (_) => EspacosPopup(
-                                                              espacosAtuais:
-                                                                  chatIds,
-                                                              onSalvar: (
-                                                                novosEspacos,
-                                                              ) {
-                                                                setState(() {
-                                                                  usuarios[index]['chatIds'] =
-                                                                      novosEspacos;
-                                                                  marcarModificado(
-                                                                    id,
-                                                                  );
-                                                                });
-                                                              },
+                                                  Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                          right: 8,
+                                                        ),
+                                                    child: SizedBox(
+                                                      width: 350,
+                                                      child: TextField(
+                                                        controller:
+                                                            TextEditingController(
+                                                              text:
+                                                                  usuario['nome'],
                                                             ),
-                                                      );
-                                                      if (novos != null) {
-                                                        setState(() {
-                                                          usuarios[index]['chatIds'] =
-                                                              novos;
+                                                        decoration:
+                                                            const InputDecoration(
+                                                              labelText: 'Nome',
+                                                            ),
+                                                        onChanged: (val) {
+                                                          usuarios[index]['nome'] =
+                                                              val;
                                                           marcarModificado(id);
-                                                        });
-                                                      }
-                                                    },
-                                                    child: const Text(
-                                                      'Espaços',
+                                                        },
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                          right: 8,
+                                                        ),
+                                                    child: SizedBox(
+                                                      width: 300,
+                                                      child: TextField(
+                                                        controller:
+                                                            TextEditingController(
+                                                              text:
+                                                                  usuario['email'],
+                                                            ),
+                                                        decoration:
+                                                            const InputDecoration(
+                                                              labelText:
+                                                                  'Email',
+                                                            ),
+                                                        onChanged: (val) {
+                                                          usuarios[index]['email'] =
+                                                              val;
+                                                          marcarModificado(id);
+                                                        },
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                          right: 8,
+                                                        ),
+                                                    child: SizedBox(
+                                                      width: 150,
+                                                      child: TextField(
+                                                        obscureText: true,
+                                                        decoration:
+                                                            const InputDecoration(
+                                                              labelText:
+                                                                  'Nova Senha',
+                                                            ),
+                                                        onChanged: (val) {
+                                                          usuarios[index]['senha'] =
+                                                              val;
+                                                          marcarModificado(id);
+                                                        },
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                          right: 8,
+                                                        ),
+                                                    child: ElevatedButton(
+                                                      onPressed: () async {
+                                                        final chatIds = List<
+                                                          String
+                                                        >.from(
+                                                          usuario['chatIds'] ??
+                                                              [],
+                                                        );
+                                                        final novos = await showDialog<
+                                                          List<String>
+                                                        >(
+                                                          context: context,
+                                                          builder:
+                                                              (
+                                                                _,
+                                                              ) => EspacosPopup(
+                                                                espacosAtuais:
+                                                                    chatIds,
+                                                                onSalvar: (
+                                                                  novosEspacos,
+                                                                ) {
+                                                                  setState(() {
+                                                                    usuarios[index]['chatIds'] =
+                                                                        novosEspacos;
+                                                                    marcarModificado(
+                                                                      id,
+                                                                    );
+                                                                  });
+                                                                },
+                                                              ),
+                                                        );
+                                                        if (novos != null) {
+                                                          setState(() {
+                                                            usuarios[index]['chatIds'] =
+                                                                novos;
+                                                            marcarModificado(
+                                                              id,
+                                                            );
+                                                          });
+                                                        }
+                                                      },
+                                                      child: const Text(
+                                                        'Espaços',
+                                                      ),
                                                     ),
                                                   ),
                                                   Row(

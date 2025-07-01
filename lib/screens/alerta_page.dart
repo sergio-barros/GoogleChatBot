@@ -455,113 +455,119 @@ class _AlertaPageState extends State<AlertaPage> {
 
           final dados = snapshot.data!;
 
-          return Column(
-            children: [
-              if (_espacos.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  child: DropdownButtonFormField<String>(
-                    value: _chatSelecionado,
-                    decoration: const InputDecoration(
-                      labelText: 'Filtrar por Espaço',
-                    ),
-                    items: [
-                      const DropdownMenuItem(
-                        value: null,
-                        child: Text('Todos os Espaços'),
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 800),
+              child: Column(
+                children: [
+                  if (_espacos.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
                       ),
-                      ..._espacos.map(
-                        (e) => DropdownMenuItem(
-                          value: e['chatId'],
-                          child: Text(e['chatDesc']!),
+                      child: DropdownButtonFormField<String>(
+                        value: _chatSelecionado,
+                        decoration: const InputDecoration(
+                          labelText: 'Filtrar por Espaço',
                         ),
-                      ),
-                    ],
-                    onChanged: (val) {
-                      setState(() {
-                        _chatSelecionado = val;
-                      });
-                      _carregarAlertas();
-                    },
-                  ),
-                ),
-              if (dados.isEmpty)
-                const Expanded(
-                  child: Center(child: Text('Nenhum alerta cadastrado.')),
-                )
-              else
-                Expanded(
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 800),
-                      child: ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: dados.length,
-                        itemBuilder: (_, i) {
-                          final alerta = dados[i];
-
-                          final diasTexto =
-                              alerta.recorrencia == 'semanal' &&
-                                      alerta.diasSemana != null
-                                  ? alerta.diasSemana!
-                                      .split(',')
-                                      .map((e) => int.tryParse(e))
-                                      .whereType<int>()
-                                      .map((d) => nomesDias[d] ?? '')
-                                      .where((nome) => nome.isNotEmpty)
-                                      .join(', ')
-                                  : null;
-
-                          return Card(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                        items: [
+                          const DropdownMenuItem(
+                            value: null,
+                            child: Text('Todos os Espaços'),
+                          ),
+                          ..._espacos.map(
+                            (e) => DropdownMenuItem(
+                              value: e['chatId'],
+                              child: Text(e['chatDesc']!),
                             ),
-                            elevation: 3,
-                            margin: const EdgeInsets.symmetric(vertical: 8),
-                            child: ListTile(
-                              title: Text(
-                                alerta.mensagem,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              subtitle: Text(
-                                'Horário: ${alerta.horario} | Recorrência: ${alerta.recorrencia}'
-                                '${diasTexto != null ? " | Dias: $diasTexto" : ""}',
-                                style: const TextStyle(height: 1.4),
-                              ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  IconButton(
-                                    icon: const Icon(
-                                      Icons.edit,
-                                      color: Colors.blue,
-                                    ),
-                                    onPressed:
-                                        () => _exibirFormulario(alerta: alerta),
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(
-                                      Icons.delete,
-                                      color: Colors.red,
-                                    ),
-                                    onPressed:
-                                        () => _confirmarExclusao(alerta.id!),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
+                          ),
+                        ],
+                        onChanged: (val) {
+                          setState(() {
+                            _chatSelecionado = val;
+                          });
+                          _carregarAlertas();
                         },
                       ),
                     ),
+                  Expanded(
+                    child:
+                        dados.isEmpty
+                            ? const Center(
+                              child: Text('Nenhum alerta cadastrado.'),
+                            )
+                            : ListView.builder(
+                              padding: const EdgeInsets.all(16),
+                              itemCount: dados.length,
+                              itemBuilder: (_, i) {
+                                final alerta = dados[i];
+
+                                final diasTexto =
+                                    alerta.recorrencia == 'semanal' &&
+                                            alerta.diasSemana != null
+                                        ? alerta.diasSemana!
+                                            .split(',')
+                                            .map((e) => int.tryParse(e))
+                                            .whereType<int>()
+                                            .map((d) => nomesDias[d] ?? '')
+                                            .where((nome) => nome.isNotEmpty)
+                                            .join(', ')
+                                        : null;
+
+                                return Card(
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  elevation: 3,
+                                  margin: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  child: ListTile(
+                                    title: Text(
+                                      alerta.mensagem,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    subtitle: Text(
+                                      'Horário: ${alerta.horario} | Recorrência: ${alerta.recorrencia}'
+                                      '${diasTexto != null ? " | Dias: $diasTexto" : ""}',
+                                      style: const TextStyle(height: 1.4),
+                                    ),
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.edit,
+                                            color: Colors.blue,
+                                          ),
+                                          onPressed:
+                                              () => _exibirFormulario(
+                                                alerta: alerta,
+                                              ),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.delete,
+                                            color: Colors.red,
+                                          ),
+                                          onPressed:
+                                              () => _confirmarExclusao(
+                                                alerta.id!,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                   ),
-                ),
-            ],
+                ],
+              ),
+            ),
           );
         },
       ),

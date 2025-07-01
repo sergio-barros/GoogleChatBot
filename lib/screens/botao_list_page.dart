@@ -17,6 +17,14 @@ class _BotaoListPageState extends State<BotaoListPage> {
   List<Map<String, String>> _espacos = [];
   String? chatIdSelecionado;
 
+  String _obterNomeEspaco(String? chatId) {
+    final espaco = _espacos.firstWhere(
+      (e) => e['chatId'] == chatId,
+      orElse: () => <String, String>{},
+    );
+    return espaco['nome'] ?? chatId ?? '';
+  }
+
   @override
   void initState() {
     super.initState();
@@ -101,63 +109,106 @@ class _BotaoListPageState extends State<BotaoListPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Gerenciar Botões')),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: DropdownButtonFormField<String>(
-              value: chatIdSelecionado,
-              decoration: const InputDecoration(labelText: 'Espaço'),
-              items: [
-                const DropdownMenuItem(value: null, child: Text('Todos')),
-                ..._espacos.map((espaco) {
-                  return DropdownMenuItem(
-                    value: espaco['chatId'],
-                    child: Text(espaco['nome'] ?? ''),
-                  );
-                }).toList(),
-              ],
-              onChanged: (valor) {
-                setState(() {
-                  chatIdSelecionado = valor;
-                });
-                carregarBotoes();
-              },
-            ),
-          ),
-          Expanded(
-            child: ListView.builder(
-              itemCount: _botoes.length,
-              itemBuilder: (_, index) {
-                final botao = _botoes[index];
-                return ListTile(
-                  title: Text(botao.nome),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.copy),
-                        onPressed:
-                            () => navegarParaFormulario(
-                              botao: botao,
-                              duplicar: true,
-                            ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.edit),
-                        onPressed: () => navegarParaFormulario(botao: botao),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.delete, color: Colors.red),
-                        onPressed: () => _confirmDelete(botao.id!),
-                      ),
-                    ],
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 800),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: DropdownButtonFormField<String>(
+                  value: chatIdSelecionado,
+                  decoration: const InputDecoration(
+                    labelText: 'Filtrar por Espaço',
                   ),
-                );
-              },
-            ),
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('Todos')),
+                    ..._espacos.map((espaco) {
+                      return DropdownMenuItem(
+                        value: espaco['chatId'],
+                        child: Text(espaco['nome'] ?? ''),
+                      );
+                    }).toList(),
+                  ],
+                  onChanged: (valor) {
+                    setState(() {
+                      chatIdSelecionado = valor;
+                    });
+                    carregarBotoes();
+                  },
+                ),
+              ),
+              Expanded(
+                child:
+                    _botoes.isEmpty
+                        ? const Center(child: Text('Nenhum botão cadastrado.'))
+                        : ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: _botoes.length,
+                          itemBuilder: (_, index) {
+                            final botao = _botoes[index];
+                            return Card(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              elevation: 3,
+                              margin: const EdgeInsets.symmetric(vertical: 8),
+                              child: ListTile(
+                                title: Text(
+                                  botao.nome,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('Ação: ${botao.acao ?? ''}'),
+                                    Text(
+                                      'Espaço: ${_obterNomeEspaco(botao.chatId)}',
+                                    ),
+                                  ],
+                                ),
+                                isThreeLine: true,
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton(
+                                      icon: const Icon(Icons.copy),
+                                      onPressed:
+                                          () => navegarParaFormulario(
+                                            botao: botao,
+                                            duplicar: true,
+                                          ),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.edit),
+                                      onPressed:
+                                          () => navegarParaFormulario(
+                                            botao: botao,
+                                          ),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(
+                                        Icons.delete,
+                                        color: Colors.red,
+                                      ),
+                                      onPressed:
+                                          () => _confirmDelete(botao.id!),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => navegarParaFormulario(),

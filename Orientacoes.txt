@@ -86,3 +86,6 @@ CHANGE COLUMN `acao` `acaoLog` ENUM('INSERT','UPDATE','DELETE') NOT NULL COLLATE
   ALTER TABLE `botoes`
 	DROP INDEX `nome_chatId`,
 	ADD UNIQUE INDEX `nome_chatId` (`acao`, `chatId`) USING BTREE;
+
+
+https://61cc-189-8-205-13.ngrok-free.app

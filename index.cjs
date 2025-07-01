@@ -12,9 +12,10 @@ app.post('/', async (req, res) => {
 
   const userId = req.body.user?.name;
   const spaceId = req.body.space?.name?.replace('spaces/', '');
+  const local = req.body.space.type;
   const type = req.body.type;
   const messageText = (req.body.message?.argumentText || '').toLowerCase().trim();
-  const comando = messageText.startsWith('/') ? messageText.slice(1) : null;
+  const comando = messageText.startsWith('/') ? messageText.slice(1) : messageText;
   const action = req.body.common?.invokedFunction;
   let conn = await db.getConnection();
 
@@ -90,8 +91,10 @@ app.post('/', async (req, res) => {
           text: 'Você mencionou o bot, mas não informou um comando. Use, por exemplo: /ajuda.'
         });
       } */
-
-      if (!messageText.startsWith('/')) {
+      console.log('Local:', local);
+      console.log('Mensagem(comando):', comando);
+      console.log('Espaço:', spaceId);
+      if (!messageText.startsWith('/') && local === 'ROOM') {
         return res.json({
           text: 'Comando inválido. Lembre-se de iniciar com / e mencionar o bot, por exemplo: @Bot /ajuda.'
         });

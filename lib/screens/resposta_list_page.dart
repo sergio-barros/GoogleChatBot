@@ -266,6 +266,7 @@ class RespostaListPageState extends State<RespostaListPage> {
                             ],
                           ),
                         ),
+                      const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
                         value: chatIdSelecionadoForm,
                         decoration: const InputDecoration(labelText: 'Espaço'),

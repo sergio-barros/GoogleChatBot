@@ -125,6 +125,7 @@ class _CadastroUsuarioTabState extends State<CadastroUsuarioTab> {
                   (value) =>
                       value == null || value.isEmpty ? 'Informe o nome' : null,
             ),
+            const SizedBox(height: 10),
             TextFormField(
               controller: _emailController,
               decoration: const InputDecoration(labelText: 'Email'),
@@ -137,6 +138,7 @@ class _CadastroUsuarioTabState extends State<CadastroUsuarioTab> {
                 return null;
               },
             ),
+            const SizedBox(height: 10),
             TextFormField(
               controller: _senhaController,
               obscureText: true,
@@ -145,7 +147,7 @@ class _CadastroUsuarioTabState extends State<CadastroUsuarioTab> {
                   (value) =>
                       value == null || value.isEmpty ? 'Informe a senha' : null,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
             TextFormField(
               controller: _chatIdSearchController,
               decoration: InputDecoration(

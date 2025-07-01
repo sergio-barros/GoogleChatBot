@@ -84,6 +84,7 @@ class _CadastroEspacoTabState extends State<CadastroEspacoTab> {
                 return null;
               },
             ),
+            const SizedBox(height: 10),
             TextFormField(
               controller: _chatDescController,
               decoration: const InputDecoration(
@@ -96,6 +97,7 @@ class _CadastroEspacoTabState extends State<CadastroEspacoTab> {
                 return null;
               },
             ),
+            const SizedBox(height: 10),
             TextFormField(
               controller: _webhookUrlController,
               decoration: const InputDecoration(labelText: 'Webhook URL'),
@@ -112,6 +114,7 @@ class _CadastroEspacoTabState extends State<CadastroEspacoTab> {
                 return null;
               },
             ),
+            const SizedBox(height: 10),
             TextFormField(
               controller: _mensagemPadraoController,
               decoration: const InputDecoration(labelText: 'Mensagem Padrão'),
