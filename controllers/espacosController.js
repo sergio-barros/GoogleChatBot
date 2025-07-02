@@ -55,7 +55,10 @@ exports.buscarEspacos = async (req, res) => {
         conn = await db.getConnection();
         console.log('[DB] Conexão aberta');
         const [espacos] = await conn.execute(
-            `SELECT chatId, chatDesc FROM espacos WHERE chatId LIKE ? OR chatDesc LIKE ? LIMIT 20`,
+            `SELECT id, chatId, chatDesc, webhookUrl, mensagem_padrao
+             FROM espacos
+             WHERE chatId LIKE ? OR chatDesc LIKE ?
+             LIMIT 20`,
             [`%${termo}%`, `%${termo}%`]
         );
         res.json(espacos);
@@ -98,3 +101,43 @@ exports.buscarEspacosDoUsuario = async (req, res) => {
     }
 };
 
+exports.atualizarEspaco = async (req, res) => {
+    const { id } = req.params;
+    const { chatId, chatDesc, webhookUrl, mensagem_padrao } = req.body;
+    let conn;
+
+    try {
+        conn = await db.getConnection();
+        console.log('[DB] Conexão aberta');
+        await conn.execute(
+            'UPDATE espacos SET chatId = ?, chatDesc = ?, webhookUrl = ?, mensagem_padrao = ? WHERE id = ?',
+            [chatId, chatDesc, webhookUrl, mensagem_padrao, id]
+        );
+        res.json({ sucesso: true });
+    } catch (err) {
+        console.error('Erro ao atualizar espaço:', err);
+
+        if (err.code === 'ER_DUP_ENTRY') {
+            return res.status(400).json({
+                erro: 'Já existe um espaço cadastrado com esse Chat ID.'
+            });
+        }
+
+        if (err.code === 'ER_WRONG_VALUE_FOR_TYPE' || err.code === 'ER_TRUNCATED_WRONG_VALUE') {
+            return res.status(400).json({
+                erro: 'Valor inválido.'
+            });
+        }
+
+        if (err.code === 'ER_DATA_TOO_LONG') {
+            return res.status(400).json({
+                erro: 'Algum campo excede o tamanho permitido.'
+            });
+        }
+
+        return res.status(500).json({ erro: 'Erro ao atualizar espaço' });
+    } finally {
+        if (conn) conn.release();
+        console.log('[DB] Conexão liberada');
+    }
+};

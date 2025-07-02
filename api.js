@@ -96,6 +96,7 @@ app.put('/usuarios/redefinir-senha', usuariosController.redefinirSenha);
 app.post('/espacos', espacosController.criarEspaco);
 app.get('/espacos', espacosController.buscarEspacos);
 app.get('/espacos-do-usuario', espacosController.buscarEspacosDoUsuario);
+app.put('/espacos/:id', espacosController.atualizarEspaco);
 
 // Rotas de respostas
 app.get('/respostas', respostasController.listarRespostas);

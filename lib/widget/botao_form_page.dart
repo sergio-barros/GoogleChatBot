@@ -213,6 +213,15 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Botão salvo com sucesso!')));
+      _formKey.currentState!.reset();
+      setState(() {
+        _botoes.clear();
+        chatIdSelecionado = null;
+      });
+      _nomeController.clear();
+      _tituloController.clear();
+      _mensagemController.clear();
+      _acaoController.clear();
     } catch (_) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

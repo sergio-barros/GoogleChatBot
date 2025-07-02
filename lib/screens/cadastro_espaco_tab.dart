@@ -16,6 +16,47 @@ class _CadastroEspacoTabState extends State<CadastroEspacoTab> {
   final TextEditingController _webhookUrlController = TextEditingController();
   final TextEditingController _mensagemPadraoController =
       TextEditingController();
+  final TextEditingController _buscaController = TextEditingController();
+
+  int? _espacoId;
+
+  List<Map<String, dynamic>> _sugestoes = [];
+
+  Future<void> _buscarEspacos(String termo) async {
+    if (termo.trim().length < 3) {
+      setState(() => _sugestoes = []);
+      return;
+    }
+
+    final response = await http.get(
+      Uri.parse('http://localhost:3001/espacos?pesquisa=$termo'),
+    );
+
+    if (response.statusCode == 200) {
+      final List dados = json.decode(response.body);
+      setState(() {
+        _sugestoes =
+            dados
+                .map<Map<String, dynamic>>(
+                  (e) => Map<String, dynamic>.from(e as Map),
+                )
+                .toList();
+      });
+    }
+  }
+
+  void _preencherFormulario(Map<String, dynamic> espaco) {
+    setState(() {
+      _espacoId = espaco['id'] as int?;
+      _chatIdController.text = espaco['chatId']?.toString() ?? '';
+      _chatDescController.text = espaco['chatDesc']?.toString() ?? '';
+      _webhookUrlController.text = espaco['webhookUrl']?.toString() ?? '';
+      _mensagemPadraoController.text =
+          espaco['mensagem_padrao']?.toString() ?? '';
+      _sugestoes = [];
+      _buscaController.clear();
+    });
+  }
 
   Future<void> _salvarEspaco() async {
     if (!_formKey.currentState!.validate()) return;
@@ -27,18 +68,41 @@ class _CadastroEspacoTabState extends State<CadastroEspacoTab> {
       'mensagem_padrao': _mensagemPadraoController.text.trim(),
     };
 
-    final response = await http.post(
-      Uri.parse('http://localhost:3001/espacos'),
-      headers: {'Content-Type': 'application/json'},
-      body: json.encode(data),
-    );
+    http.Response response;
+    if (_espacoId != null) {
+      response = await http.put(
+        Uri.parse('http://localhost:3001/espacos/$_espacoId'),
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode(data),
+      );
+    } else {
+      response = await http.post(
+        Uri.parse('http://localhost:3001/espacos'),
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode(data),
+      );
+    }
 
     if (response.statusCode == 201 || response.statusCode == 200) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Espaço cadastrado com sucesso')),
+        SnackBar(
+          content: Text(
+            _espacoId == null
+                ? 'Espaço cadastrado com sucesso'
+                : 'Espaço atualizado com sucesso',
+          ),
+        ),
       );
       _formKey.currentState!.reset();
+      _chatIdController.clear();
       _chatDescController.clear();
+      _webhookUrlController.clear();
+      _mensagemPadraoController.clear();
+      _buscaController.clear();
+      setState(() {
+        _sugestoes = [];
+        _espacoId = null;
+      });
     }
     if (response.statusCode == 400) {
       final json = jsonDecode(response.body);
@@ -57,6 +121,8 @@ class _CadastroEspacoTabState extends State<CadastroEspacoTab> {
     _chatDescController.dispose();
     _webhookUrlController.dispose();
     _mensagemPadraoController.dispose();
+    _buscaController.dispose();
+    _buscaController.dispose();
     super.dispose();
   }
 
@@ -68,6 +134,26 @@ class _CadastroEspacoTabState extends State<CadastroEspacoTab> {
         key: _formKey,
         child: ListView(
           children: [
+            TextField(
+              controller: _buscaController,
+              decoration: const InputDecoration(
+                labelText: 'Buscar Espaço',
+                suffixIcon: Icon(Icons.search),
+              ),
+              onChanged: _buscarEspacos,
+            ),
+            if (_sugestoes.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              ..._sugestoes.map(
+                (e) => ListTile(
+                  title: Text(e['chatDesc'] ?? e['chatId'] ?? ''),
+                  subtitle: Text(e['chatId'] ?? ''),
+                  onTap: () => _preencherFormulario(e),
+                ),
+              ),
+              const Divider(),
+            ],
+            const SizedBox(height: 12),
             TextFormField(
               controller: _chatIdController,
               decoration: const InputDecoration(labelText: 'Chat ID'),

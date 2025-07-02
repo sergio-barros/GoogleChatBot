@@ -88,6 +88,11 @@ class _CadastroUsuarioTabState extends State<CadastroUsuarioTab> {
         _chatIdsAdicionados.clear();
         _chatIdValido = true;
       });
+      _nomeController.clear();
+      _emailController.clear();
+      _senhaController.clear();
+      _chatIdSearchController.clear();
+      setState(() => _espacosSugeridos = []);
     } else {
       String mensagemErro = 'Erro ao cadastrar usuário.';
       try {
