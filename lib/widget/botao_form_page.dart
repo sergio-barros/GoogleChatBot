@@ -222,12 +222,10 @@ class _BotaoFormPageState extends State<BotaoFormPage> {
       _tituloController.clear();
       _mensagemController.clear();
       _acaoController.clear();
-    } catch (_) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Erro ao salvar ou atualizar botão (form)'),
-        ),
-      );
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
     }
   }
 

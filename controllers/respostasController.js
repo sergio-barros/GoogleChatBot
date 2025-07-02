@@ -209,10 +209,10 @@ exports.excluirResposta = async (req, res) => {
             chatId
         });
 
-        res.json({ sucesso: true });
+        return res.json({ sucesso: true });
     } catch (err) {
         console.error('Erro ao excluir resposta:', err);
-        res.status(500).json({ erro: 'Erro ao excluir resposta' });
+        return res.status(500).json({ erro: 'Erro ao excluir resposta' });
     } finally {
         if (conn) conn.release();
         console.log('[DB] Conexão liberada');

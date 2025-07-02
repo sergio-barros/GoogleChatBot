@@ -73,9 +73,14 @@ class _ManutencaoUsuariosTabState extends State<ManutencaoUsuariosTab> {
         selecionados.clear();
       });
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Erro ao salvar alterações')),
-      );
+      String msg = 'Erro ao salvar alterações';
+      try {
+        final body = json.decode(response.body);
+        if (body is Map && body['erro'] != null) {
+          msg = body['erro'].toString();
+        }
+      } catch (_) {}
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
   }
 

@@ -185,10 +185,10 @@ exports.excluirAlerta = async (req, res) => {
         conn = await db.getConnection();
         console.log('[DB] Conexão aberta');
         await conn.execute('DELETE FROM alertas WHERE id = ?', [id]);
-        res.json({ sucesso: true });
+        return res.json({ sucesso: true });
     } catch (err) {
         console.error('Erro ao excluir alerta:', err);
-        res.status(500).json({ erro: 'Erro ao excluir alerta' });
+        return res.status(500).json({ erro: 'Erro ao excluir alerta' });
     } finally {
         if (conn) conn.release();
         console.log('[DB] Conexão liberada');

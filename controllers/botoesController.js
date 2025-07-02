@@ -123,10 +123,10 @@ exports.excluirBotao = async (req, res) => {
         conn = await db.getConnection();
         console.log('[DB] Conexão aberta');
         await conn.execute('DELETE FROM botoes WHERE id = ?', [id]);
-        res.status(200).json({ sucesso: true });
+        return res.status(200).json({ sucesso: true });
     } catch (err) {
         console.error('Erro ao excluir botão:', err);
-        res.status(500).json({ erro: 'Erro ao excluir botão' });
+        return res.status(500).json({ erro: 'Erro ao excluir botão' });
     } finally {
         if (conn) conn.release();
         console.log('[DB] Conexão liberada');

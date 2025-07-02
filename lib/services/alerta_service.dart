@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../global.dart';
+import 'api_helper.dart';
 
 class AlertaService {
   static const String baseUrl = 'http://localhost:3001/alertas';
@@ -17,9 +18,7 @@ class AlertaService {
 
     if (response.statusCode == 200 || response.statusCode == 201) return true;
 
-    // ignore: avoid_print
-    print('Erro no backend: ${response.body}');
-    throw Exception('Erro ao adicionar alerta');
+    throw Exception(parseErrorMessage(response, 'Erro ao adicionar alerta'));
   }
 
   static Future<List<Map<String, dynamic>>> listarAlertas() async {
@@ -40,7 +39,7 @@ class AlertaService {
       headers: {'X-User-Email': Global.usuarioEmail},
     );
     if (response.statusCode == 200) return true;
-    throw Exception('Erro ao excluir alerta');
+    throw Exception(parseErrorMessage(response, 'Erro ao excluir alerta'));
   }
 
   static Future<bool> atualizarAlerta(
@@ -56,6 +55,6 @@ class AlertaService {
       body: jsonEncode(alerta),
     );
     if (response.statusCode == 200) return true;
-    throw Exception('Erro ao atualizar alerta');
+    throw Exception(parseErrorMessage(response, 'Erro ao atualizar alerta'));
   }
 }

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/botao_model.dart';
 import '../global.dart';
+import 'api_helper.dart';
 
 class BotaoService {
   final String? chatId;
@@ -55,7 +56,9 @@ class BotaoService {
             : await http.put(uri, body: body, headers: headers);
 
     if (response.statusCode != 200) {
-      throw Exception('Erro ao salvar ou atualizar botão (service)');
+      throw Exception(
+        parseErrorMessage(response, 'Erro ao salvar ou atualizar botão'),
+      );
     }
   }
 
@@ -66,15 +69,14 @@ class BotaoService {
     if (response.statusCode == 200) {
       final List jsonList = jsonDecode(response.body);
       return jsonList.cast<String>();
-    } else {
-      throw Exception('Erro ao carregar ações');
     }
+    throw Exception(parseErrorMessage(response, 'Erro ao carregar ações'));
   }
 
   Future<void> excluir(int id) async {
     final response = await http.delete(Uri.parse('$baseUrl/botoes/$id'));
     if (response.statusCode != 200) {
-      throw Exception('Erro ao excluir botão');
+      throw Exception(parseErrorMessage(response, 'Erro ao excluir botão'));
     }
   }
 }

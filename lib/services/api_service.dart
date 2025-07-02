@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import '../models/logs.dart';
 import '../models/resposta.dart';
 import '../global.dart';
+import 'api_helper.dart';
 
 class ApiService {
   static const String baseUrl = 'http://localhost:3001';
@@ -23,9 +24,8 @@ class ApiService {
     if (response.statusCode == 200) {
       final List dados = jsonDecode(response.body);
       return dados.map((e) => LogResposta.fromJson(e)).toList();
-    } else {
-      throw Exception('Erro ao buscar logs');
     }
+    throw Exception(parseErrorMessage(response, 'Erro ao buscar logs'));
   }
 
   //ALERTAS
@@ -42,9 +42,8 @@ class ApiService {
     if (response.statusCode == 200) {
       final List<dynamic> dados = jsonDecode(response.body);
       return dados.map((e) => Alerta.fromJson(e)).toList();
-    } else {
-      throw Exception('Erro ao buscar alertas');
     }
+    throw Exception(parseErrorMessage(response, 'Erro ao buscar alertas'));
   }
 
   //RESPOSTAS
@@ -61,13 +60,12 @@ class ApiService {
     if (response.statusCode == 200) {
       final List<dynamic> dados = jsonDecode(response.body);
       return dados.map((e) => Resposta.fromJson(e)).toList();
-    } else {
-      throw Exception('Erro ao buscar respostas');
     }
+    throw Exception(parseErrorMessage(response, 'Erro ao buscar respostas'));
   }
 
   static Future<void> addResposta(Resposta r) async {
-    await http.post(
+    final response = await http.post(
       Uri.parse('$baseUrl/respostas'),
       headers: {
         'Content-Type': 'application/json',
@@ -75,10 +73,15 @@ class ApiService {
       },
       body: jsonEncode(r.toJson()),
     );
+    if (response.statusCode != 201 && response.statusCode != 200) {
+      throw Exception(
+        parseErrorMessage(response, 'Erro ao cadastrar resposta'),
+      );
+    }
   }
 
   static Future<void> editResposta(Resposta r) async {
-    await http.put(
+    final response = await http.put(
       Uri.parse('$baseUrl/respostas/${r.id}'),
       headers: {
         'Content-Type': 'application/json',
@@ -86,12 +89,20 @@ class ApiService {
       },
       body: jsonEncode(r.toJson()),
     );
+    if (response.statusCode != 200) {
+      throw Exception(
+        parseErrorMessage(response, 'Erro ao atualizar resposta'),
+      );
+    }
   }
 
   static Future<void> deleteResposta(int id) async {
-    await http.delete(
+    final response = await http.delete(
       Uri.parse('$baseUrl/respostas/$id'),
       headers: {'X-User-Email': Global.usuarioEmail},
     );
+    if (response.statusCode != 200) {
+      throw Exception(parseErrorMessage(response, 'Erro ao excluir resposta'));
+    }
   }
 }

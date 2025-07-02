@@ -374,29 +374,35 @@ class _AlertaPageState extends State<AlertaPage> {
                   chatId: chatIdSelecionadoForm,
                 );
 
-                if (alerta == null) {
-                  await AlertaService.adicionarAlerta(novo.toJson());
-                } else {
-                  await AlertaService.atualizarAlerta(
-                    alerta.id!,
-                    novo.toJson(),
-                  );
-                }
+                try {
+                  if (alerta == null) {
+                    await AlertaService.adicionarAlerta(novo.toJson());
+                  } else {
+                    await AlertaService.atualizarAlerta(
+                      alerta.id!,
+                      novo.toJson(),
+                    );
+                  }
 
-                if (context.mounted) {
-                  Navigator.pop(context);
-                  _carregarAlertas();
+                  if (context.mounted) {
+                    Navigator.pop(context);
+                    _carregarAlertas();
 
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        alerta == null
-                            ? 'Alerta criado!'
-                            : 'Alerta atualizado!',
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          alerta == null
+                              ? 'Alerta criado!'
+                              : 'Alerta atualizado!',
+                        ),
+                        duration: const Duration(seconds: 2),
                       ),
-                      duration: const Duration(seconds: 2),
-                    ),
-                  );
+                    );
+                  }
+                } catch (e) {
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(e.toString())));
                 }
               },
               child: const Text('Salvar'),
@@ -418,13 +424,21 @@ class _AlertaPageState extends State<AlertaPage> {
               TextButton(
                 onPressed: () async {
                   Navigator.pop(context);
-                  await AlertaService.excluirAlerta(id);
-                  _carregarAlertas();
-                  if (context.mounted) {
-                    if (!mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Alerta excluído!')),
-                    );
+                  try {
+                    await AlertaService.excluirAlerta(id);
+                    _carregarAlertas();
+                    if (context.mounted) {
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Alerta excluído!')),
+                      );
+                    }
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(e.toString())));
+                    }
                   }
                 },
                 child: const Text('Sim'),

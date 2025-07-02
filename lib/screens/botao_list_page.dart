@@ -66,8 +66,14 @@ class _BotaoListPageState extends State<BotaoListPage> {
               TextButton(
                 onPressed: () async {
                   Navigator.pop(context);
-                  await BotaoService().excluir(id);
-                  carregarBotoes();
+                  try {
+                    await BotaoService().excluir(id);
+                    carregarBotoes();
+                  } catch (e) {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(e.toString())));
+                  }
                 },
                 child: const Text('Sim'),
               ),

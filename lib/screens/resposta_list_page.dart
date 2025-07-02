@@ -312,15 +312,21 @@ class RespostaListPageState extends State<RespostaListPage> {
                       chatId: chatIdSelecionadoForm,
                     );
 
-                    if (respostaExistente == null) {
-                      await ApiService.addResposta(nova);
-                    } else {
-                      await ApiService.editResposta(nova);
-                    }
+                    try {
+                      if (respostaExistente == null) {
+                        await ApiService.addResposta(nova);
+                      } else {
+                        await ApiService.editResposta(nova);
+                      }
 
-                    if (!mounted) return;
-                    Navigator.pop(context);
-                    _loadRespostas();
+                      if (!mounted) return;
+                      Navigator.pop(context);
+                      _loadRespostas();
+                    } catch (e) {
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(e.toString())));
+                    }
                   },
                   child: const Text('Salvar'),
                 ),
@@ -345,8 +351,14 @@ class RespostaListPageState extends State<RespostaListPage> {
               TextButton(
                 onPressed: () async {
                   Navigator.pop(context);
-                  await ApiService.deleteResposta(id);
-                  _loadRespostas();
+                  try {
+                    await ApiService.deleteResposta(id);
+                    _loadRespostas();
+                  } catch (e) {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(e.toString())));
+                  }
                 },
                 child: const Text('Sim'),
               ),
