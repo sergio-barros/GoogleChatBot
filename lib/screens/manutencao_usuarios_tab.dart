@@ -15,6 +15,8 @@ class _ManutencaoUsuariosTabState extends State<ManutencaoUsuariosTab> {
   List<Map<String, dynamic>> usuarios = [];
   final Set<int> modificados = {};
   final Map<int, bool> selecionados = {};
+  final Map<int, TextEditingController> _nomeControllers = {};
+  final Map<int, TextEditingController> _emailControllers = {};
 
   Future<void> buscarUsuarios() async {
     final texto = _pesquisaController.text.trim();
@@ -26,6 +28,22 @@ class _ManutencaoUsuariosTabState extends State<ManutencaoUsuariosTab> {
         usuarios = List<Map<String, dynamic>>.from(json.decode(response.body));
         modificados.clear();
         selecionados.clear();
+        // Atualiza controladores de texto com os valores vindos do servidor
+        _nomeControllers
+          ..forEach((_, c) => c.dispose())
+          ..clear();
+        _emailControllers
+          ..forEach((_, c) => c.dispose())
+          ..clear();
+        for (final usuario in usuarios) {
+          final id = usuario['id'] as int;
+          _nomeControllers[id] = TextEditingController(
+            text: usuario['nome']?.toString() ?? '',
+          );
+          _emailControllers[id] = TextEditingController(
+            text: usuario['email']?.toString() ?? '',
+          );
+        }
       });
     } else {
       ScaffoldMessenger.of(
@@ -82,6 +100,18 @@ class _ManutencaoUsuariosTabState extends State<ManutencaoUsuariosTab> {
       } catch (_) {}
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
+  }
+
+  @override
+  void dispose() {
+    _pesquisaController.dispose();
+    for (final c in _nomeControllers.values) {
+      c.dispose();
+    }
+    for (final c in _emailControllers.values) {
+      c.dispose();
+    }
+    super.dispose();
   }
 
   @override
@@ -189,10 +219,7 @@ class _ManutencaoUsuariosTabState extends State<ManutencaoUsuariosTab> {
                                                       width: 350,
                                                       child: TextField(
                                                         controller:
-                                                            TextEditingController(
-                                                              text:
-                                                                  usuario['nome'],
-                                                            ),
+                                                            _nomeControllers[id],
                                                         decoration:
                                                             const InputDecoration(
                                                               labelText: 'Nome',
@@ -214,10 +241,7 @@ class _ManutencaoUsuariosTabState extends State<ManutencaoUsuariosTab> {
                                                       width: 300,
                                                       child: TextField(
                                                         controller:
-                                                            TextEditingController(
-                                                              text:
-                                                                  usuario['email'],
-                                                            ),
+                                                            _emailControllers[id],
                                                         decoration:
                                                             const InputDecoration(
                                                               labelText:
