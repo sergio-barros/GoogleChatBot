@@ -12,6 +12,7 @@ app.post('/', async (req, res) => {
 
   const userId = req.body.user?.name;
   const spaceId = req.body.space?.name?.replace('spaces/', '');
+  const spaceIdDM = req.body.space?.name?.slice(-5);
   const local = req.body.space.type;
   const type = req.body.type;
   const messageText = (req.body.message?.argumentText || '').toLowerCase().trim();
@@ -31,27 +32,10 @@ app.post('/', async (req, res) => {
     conn = await db.getConnection();
     console.log('[DB] Conexão aberta');
     if (!userId || !spaceId) {
-      return res.json({ text: "Não consegui entender sua mensagem." });
+      return res.json({ text: "Mensagem Técnica: userId ou spaceId não carregado na requisição do BOT, entre em contato com suporte GEFAN TI" });
     }
 
-    // 🔹 Caso: clique em botão (CARD_CLICKED)
     if (type === 'CARD_CLICKED') {
-      /* const usuarioId = req.body.user?.name;
-      const espacoId = req.body.space?.name;
-      const threadId = req.body.thread?.name;
-
-      const [rows] = await conn.execute(`
-    SELECT 1 FROM sessao_usuario
-    WHERE usuario_id = ? AND espaco_id = ? AND thread_id = ?
-  `, [usuarioId, espacoId, threadId]);
-      conn.release();
-
-      if (!rows.length) {
-        return res.json({
-          text: 'Apenas quem iniciou essa conversa pode interagir com os botões. Para começar, envie @Bot /ajuda.'
-        });
-      } */
-
       if (action) {
         console.log('Action:', action);
         const [rows] = await conn.execute(
@@ -70,41 +54,41 @@ app.post('/', async (req, res) => {
           return res.json({ text: 'Botão não reconhecido neste espaço ou a ação deste botão não está vinculada a nenhuma respota.' });
         }
       }
-
       return res.json({ text: 'Interação não reconhecida.' });
     }
 
-    // 🔹 Caso: mensagem do tipo comando (/comando)
     if (type === 'MESSAGE') {
-      /* const usuarioId = req.body.user?.name;
-      const espacoId = req.body.space?.name;
-      const threadId = req.body.thread?.name;
-
-      await conn.execute(`
-    REPLACE INTO sessao_usuario (usuario_id, espaco_id, thread_id, atualizado_em)
-    VALUES (?, ?, ?, NOW())
-  `, [usuarioId, espacoId, threadId]);
-      conn.release();
-
-      if (!messageText) {
-        return res.json({
-          text: 'Você mencionou o bot, mas não informou um comando. Use, por exemplo: /ajuda.'
-        });
-      } */
       console.log('Local:', local);
       console.log('Mensagem(comando):', comando);
       console.log('Espaço:', spaceId);
+      console.log('Espaço:', spaceIdDM);
       if (!messageText.startsWith('/') && local === 'ROOM') {
         return res.json({
-          text: 'Comando inválido. Lembre-se de iniciar com / e mencionar o bot, por exemplo: @Bot /ajuda.'
+          text: 'Comando inválido. Lembre-se de iniciar sua mensagem com / e mencionar o BOT, por exemplo: Digite @Bot >> Selecione o BOT em questão entre as opções >> complemente com /ajuda.'
         });
       }
 
-      const [rows] = await conn.execute(
-        'SELECT * FROM respostas WHERE tipo IN (?, ?) AND gatilho = ? AND chatId = ?',
-        ['comando', 'botao', comando, spaceId]
-      );
+      if (messageText.startsWith('/') && local === 'DM') {
+        return res.json({
+          text: 'Comando inválido. Mensagens diretas para o BOT não podem iniciar com barra /. Tente digitar AJUDA ou entre em contato com gestor do setor.'
+        });
+      }
 
+      if (local === 'DM') {
+        console.log('Local = DM:', spaceIdDM);
+        const [retorno] = await conn.execute(
+          'SELECT * FROM respostas WHERE tipo IN (?, ?) AND gatilho = ? AND chatId = ?',
+          ['comando', 'botao', comando, spaceIdDM]
+        );
+        rows = retorno
+      } else {
+        console.log('Local != DM:', spaceId);
+        const [retorno] = await conn.execute(
+          'SELECT * FROM respostas WHERE tipo IN (?, ?) AND gatilho = ? AND chatId = ?',
+          ['comando', 'botao', comando, spaceId]
+        );
+        rows = retorno
+      }
       if (rows.length > 0) {
         const raw = rows[0].resposta;
         try {

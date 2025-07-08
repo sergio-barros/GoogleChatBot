@@ -164,7 +164,7 @@ class _CadastroEspacoTabState extends State<CadastroEspacoTab> {
                 if (value.contains(' ')) {
                   return 'O chatId não pode conter espaços';
                 }
-                if (value.length < 8) {
+                if (value.length < 5) {
                   return 'O chatId parece incompleto';
                 }
                 return null;
