@@ -32,7 +32,7 @@ class _EspacosPopupState extends State<EspacosPopup> {
     for (final id in widget.espacosAtuais) {
       try {
         final response = await http.get(
-          Uri.parse('http://localhost:3001/espacos?pesquisa=$id'),
+          Uri.parse('http://10.180.100.99:3001/espacos?pesquisa=$id'),
         );
         if (response.statusCode == 200) {
           final List dados = json.decode(response.body);
@@ -58,7 +58,7 @@ class _EspacosPopupState extends State<EspacosPopup> {
     if (termo.length < 3) return;
 
     final response = await http.get(
-      Uri.parse('http://localhost:3001/espacos?pesquisa=$termo'),
+      Uri.parse('http://10.180.100.99:3001/espacos?pesquisa=$termo'),
     );
 
     if (response.statusCode == 200) {

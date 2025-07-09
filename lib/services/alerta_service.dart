@@ -4,7 +4,7 @@ import '../global.dart';
 import 'api_helper.dart';
 
 class AlertaService {
-  static const String baseUrl = 'http://localhost:3001/alertas';
+  static const String baseUrl = 'http://10.180.100.99:3001/alertas';
 
   static Future<bool> adicionarAlerta(Map<String, dynamic> alerta) async {
     final response = await http.post(

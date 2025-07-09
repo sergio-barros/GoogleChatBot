@@ -41,7 +41,7 @@ class RespostaListPageState extends State<RespostaListPage> {
     setState(() => _acoesDisponiveis = acoes);
     try {
       final response = await http.get(
-        Uri.parse('http://localhost:3001/botoes'),
+        Uri.parse('http://10.180.100.99:3001/botoes'),
         headers: {'X-User-Email': Global.usuarioEmail},
       );
       if (response.statusCode == 200) {
@@ -70,7 +70,7 @@ class RespostaListPageState extends State<RespostaListPage> {
   }
 
   Future<void> _carregarRespostas() async {
-    String url = 'http://localhost:3001/respostas';
+    String url = 'http://10.180.100.99:3001/respostas';
     if (_chatSelecionado != null && _chatSelecionado!.isNotEmpty) {
       url += '?chatId=$_chatSelecionado';
     }

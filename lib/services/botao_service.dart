@@ -9,7 +9,7 @@ class BotaoService {
 
   BotaoService({this.chatId});
 
-  String get baseUrl => 'http://localhost:3001';
+  String get baseUrl => 'http://10.180.100.99:3001';
 
   Future<List<BotaoModel>> listar() async {
     final uri =
@@ -64,7 +64,7 @@ class BotaoService {
 
   Future<List<String>> listarAcoes() async {
     final response = await http.get(
-      Uri.parse('http://localhost:3001/botoes/acoes'),
+      Uri.parse('http://10.180.100.99:3001/botoes/acoes'),
     );
     if (response.statusCode == 200) {
       final List jsonList = jsonDecode(response.body);

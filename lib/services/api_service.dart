@@ -7,7 +7,7 @@ import '../global.dart';
 import 'api_helper.dart';
 
 class ApiService {
-  static const String baseUrl = 'http://localhost:3001';
+  static const String baseUrl = 'http://10.180.100.99:3001';
 
   //LOGS
 

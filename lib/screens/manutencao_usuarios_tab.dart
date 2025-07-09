@@ -20,7 +20,7 @@ class _ManutencaoUsuariosTabState extends State<ManutencaoUsuariosTab> {
 
   Future<void> buscarUsuarios() async {
     final texto = _pesquisaController.text.trim();
-    final uri = Uri.parse('http://localhost:3001/usuarios?pesquisa=$texto');
+    final uri = Uri.parse('http://10.180.100.99:3001/usuarios?pesquisa=$texto');
     final response = await http.get(uri);
 
     if (response.statusCode == 200) {
@@ -77,7 +77,7 @@ class _ManutencaoUsuariosTabState extends State<ManutencaoUsuariosTab> {
             .toList();
 
     final response = await http.put(
-      Uri.parse('http://localhost:3001/usuarios'),
+      Uri.parse('http://10.180.100.99:3001/usuarios'),
       headers: {'Content-Type': 'application/json'},
       body: json.encode(modificadosList),
     );

@@ -5,7 +5,7 @@ import '../global.dart';
 class EspacoService {
   Future<List<Map<String, String>>> listarEspacosDoUsuario() async {
     final response = await http.get(
-      Uri.parse('http://localhost:3001/espacos-do-usuario'),
+      Uri.parse('http://10.180.100.99:3001/espacos-do-usuario'),
       headers: {'X-User-Email': Global.usuarioEmail},
     );
     if (response.statusCode == 200) {

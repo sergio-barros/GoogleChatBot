@@ -20,11 +20,21 @@ app.post('/', async (req, res) => {
   const action = req.body.common?.invokedFunction;
   let conn = await db.getConnection();
 
-  const [espaco] = await conn.execute(
-    'SELECT mensagem_padrao FROM espacos WHERE chatId = ?',
-    [spaceId]
-  );
-  const fallback = espaco[0]?.mensagem_padrao || 'Não entendi sua mensagem. Envie /ajuda para começar.';
+  if (local === 'DM') {
+    const [espaco] = await conn.execute(
+      'SELECT mensagem_padrao FROM espacos WHERE chatId = ?',
+      [spaceIdDM]
+    );
+    const retorno = espaco[0]?.mensagem_padrao || 'Não entendi sua mensagem. Digite ajuda para começar.';
+    fallback = retorno
+  } else {
+    const [espaco] = await conn.execute(
+      'SELECT mensagem_padrao FROM espacos WHERE chatId = ?',
+      [spaceId]
+    );
+    const retorno = espaco[0]?.mensagem_padrao || 'Comando inválido. Lembre-se de iniciar sua mensagem com / e mencionar o BOT, por exemplo: Digite @Bot >> Selecione o BOT em questão entre as opções >> complemente com /ajuda, fica desta forma: @Bot /ajuda';
+    fallback = retorno
+  }
 
   if (conn) conn.release();
 
@@ -38,11 +48,19 @@ app.post('/', async (req, res) => {
     if (type === 'CARD_CLICKED') {
       if (action) {
         console.log('Action:', action);
-        const [rows] = await conn.execute(
-          'SELECT * FROM respostas WHERE tipo = ? AND gatilho = ? AND chatId = ?',
-          ['botao', action, spaceId]
-        );
-
+        if (local === 'DM') {
+          const [retorno] = await conn.execute(
+            'SELECT * FROM respostas WHERE tipo IN (?, ?) AND gatilho = ? AND chatId = ?',
+            ['comando', 'botao', action, spaceIdDM]
+          );
+          rows = retorno
+        } else {
+          const [rows] = await conn.execute(
+            'SELECT * FROM respostas WHERE tipo = ? AND gatilho = ? AND chatId = ?',
+            ['botao', action, spaceId]
+          );
+          rows = retorno
+        }
         if (rows.length > 0) {
           const raw = rows[0].resposta;
           try {
@@ -64,7 +82,7 @@ app.post('/', async (req, res) => {
       console.log('Espaço:', spaceIdDM);
       if (!messageText.startsWith('/') && local === 'ROOM') {
         return res.json({
-          text: 'Comando inválido. Lembre-se de iniciar sua mensagem com / e mencionar o BOT, por exemplo: Digite @Bot >> Selecione o BOT em questão entre as opções >> complemente com /ajuda.'
+          text: 'Comando inválido. Lembre-se de iniciar sua mensagem com / e mencionar o BOT, por exemplo: Digite @Bot >> Selecione o BOT em questão entre as opções >> complemente com /ajuda, fica desta forma: @Bot /ajuda'
         });
       }
 

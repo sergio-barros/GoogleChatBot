@@ -29,7 +29,7 @@ class _CadastroEspacoTabState extends State<CadastroEspacoTab> {
     }
 
     final response = await http.get(
-      Uri.parse('http://localhost:3001/espacos?pesquisa=$termo'),
+      Uri.parse('http://10.180.100.99:3001/espacos?pesquisa=$termo'),
     );
 
     if (response.statusCode == 200) {
@@ -71,13 +71,13 @@ class _CadastroEspacoTabState extends State<CadastroEspacoTab> {
     http.Response response;
     if (_espacoId != null) {
       response = await http.put(
-        Uri.parse('http://localhost:3001/espacos/$_espacoId'),
+        Uri.parse('http://10.180.100.99:3001/espacos/$_espacoId'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode(data),
       );
     } else {
       response = await http.post(
-        Uri.parse('http://localhost:3001/espacos'),
+        Uri.parse('http://10.180.100.99:3001/espacos'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode(data),
       );

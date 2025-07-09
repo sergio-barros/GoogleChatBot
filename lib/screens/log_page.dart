@@ -24,7 +24,7 @@ class _LogPageState extends State<LogPage> {
 
   Future<void> _carregarEspacos() async {
     final response = await http.get(
-      Uri.parse('http://localhost:3001/espacos-do-usuario'),
+      Uri.parse('http://10.180.100.99:3001/espacos-do-usuario'),
     );
     if (response.statusCode == 200) {
       final List dados = json.decode(response.body);

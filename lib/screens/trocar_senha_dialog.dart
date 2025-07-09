@@ -37,7 +37,7 @@ class _TrocarSenhaDialogState extends State<TrocarSenhaDialog> {
     });
 
     final response = await http.put(
-      Uri.parse('http://localhost:3001/usuarios/redefinir-senha'),
+      Uri.parse('http://10.180.100.99:3001/usuarios/redefinir-senha'),
       headers: {'Content-Type': 'application/json'},
       body: json.encode({'email': widget.email, 'novaSenha': senha}),
     );

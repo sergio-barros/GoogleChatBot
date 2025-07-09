@@ -36,11 +36,11 @@ unzip "nome_do_arquivo"
 --=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=
 
 NGROK:
-Consultar URL para aplicar nas configurações da API Chat Google: curl http://10.180.100.99:4040/api/tunnels
+Consultar URL para aplicar nas configurações da API Chat Google: curl http://10.180.100.99:4040/api/tunnels ou curl -s http://localhost:4040/api/tunnels
 systemctl daemon-reload
 systemctl restart ngrok.service
 systemctl status ngrok.service
-curl http://10.180.100.99:4040/api/tunnels
+curl -s http://localhost:4040/api/tunnels
 
 SERVIÇOS:
 Diretório: /etc/systemd/system/

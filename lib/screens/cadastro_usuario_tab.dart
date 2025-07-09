@@ -28,7 +28,7 @@ class _CadastroUsuarioTabState extends State<CadastroUsuarioTab> {
     }
 
     final response = await http.get(
-      Uri.parse('http://localhost:3001/espacos?pesquisa=$termo'),
+      Uri.parse('http://10.180.100.99:3001/espacos?pesquisa=$termo'),
     );
 
     if (response.statusCode == 200) {
@@ -63,7 +63,7 @@ class _CadastroUsuarioTabState extends State<CadastroUsuarioTab> {
   }
 
   Future<void> _cadastrarUsuario() async {
-    final url = Uri.parse('http://localhost:3001/usuarios');
+    final url = Uri.parse('http://10.180.100.99:3001/usuarios');
     final body = jsonEncode({
       "nome": _nomeController.text.trim(),
       "email": _emailController.text.trim(),
